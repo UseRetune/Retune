@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Retune MV3 Service Demo",
+  "short_name": "MV3 Demo",
+  "version": "2.0.0",
+  "description": "Local MV3 service-worker verification extension for Retune.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "tabs",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "sw.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "MV3 Demo"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

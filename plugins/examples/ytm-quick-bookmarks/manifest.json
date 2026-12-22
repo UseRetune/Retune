@@ -1,0 +1,17 @@
+{
+  "schema": "retune.plugin.v1",
+  "packageType": "plugin",
+  "id": "ytm-quick-bookmarks",
+  "name": "YTM Quick Bookmarks",
+  "version": "1.0.0",
+  "author": "Retune Reference Authors",
+  "license": "MIT",
+  "category": "interface",
+  "description": "Save and jump to track timestamp bookmarks on YouTube Music (Alt+Shift+B) using scoped local plugin storage.",
+  "targetApps": ["youtube-music"],
+  "origins": ["https://music.youtube.com", "http://127.0.0.1", "http://localhost"],
+  "permissions": ["dom:style", "shortcuts", "storage:scoped"],
+  "trustLevel": "restricted-capability",
+  "entry": "index.js",
+  "defaultConfig": {}
+}

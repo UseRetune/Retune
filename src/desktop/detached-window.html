@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-shell-theme="oled-cyan" data-visual-quality="pizzazz">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:;" />
+  <title>Retune Window</title>
+  <link rel="stylesheet" href="shell/tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      color: #eff4fb;
+      font-family: var(--rt-font-sans, 'Inter', 'Segoe UI', system-ui, sans-serif);
+      overflow: hidden;
+    }
+    .sec-bar {
+      height: 42px;
+      padding: 0 12px 0 10px;
+      background: #03050a;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+      -webkit-app-region: drag;
+    }
+    .sec-bar,
+    .sec-strip {
+      -webkit-app-region: drag;
+    }
+    .sec-bar button,
+    .sec-tab,
+    .sec-tab * {
+      -webkit-app-region: no-drag;
+    }
+    .sec-brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rt-accent, #00e5ff);
+      box-shadow: 0 0 10px var(--rt-accent, #00e5ff);
+      flex-shrink: 0;
+      margin-left: 4px;
+    }
+    .sec-strip {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sec-strip.is-drop-target {
+      background: color-mix(in srgb, var(--rt-accent, #00e5ff) 8%, transparent);
+      border-radius: 8px;
+      padding: 0 4px;
+    }
+    .sec-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 27px;
+      min-width: 96px;
+      max-width: 210px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #7c879b;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform 160ms var(--rt-ease-spring), background 130ms ease, border-color 130ms ease, color 130ms ease;
+    }
+    .sec-tab:hover {
+      background: #0b0e15;
+      color: #eff4fb;
+    }
+    .sec-tab.is-active {
+      background: #0b0e15;
+      color: #eff4fb;
+      border-color: color-mix(in srgb, var(--rt-accent, #00e5ff) 45%, rgba(255,255,255,0.1));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--rt-accent, #00e5ff) 14%, transparent) inset;
+    }
+    .sec-tab.drop-before::before {
+      content: '';
+      position: absolute;
+      left: -3px;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--rt-accent, #00e5ff);
+      box-shadow: 0 0 8px var(--rt-accent, #00e5ff);
+    }
+    .sec-tab.drop-after::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--rt-accent, #00e5ff);
+      box-shadow: 0 0 8px var(--rt-accent, #00e5ff);
+    }
+    .sec-tab-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sec-tab-close {
+      border: 0;
+      background: transparent;
+      color: #7c879b;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 3px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .sec-tab-close:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+    .sec-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 10px;
+    }
+    .sec-eq span {
+      width: 2px;
+      height: 100%;
+      background: var(--rt-accent, #00e5ff);
+      animation: sec-eq 820ms ease-in-out infinite alternate;
+    }
+    .sec-eq span:nth-child(2) { animation-delay: -240ms; }
+    .sec-eq span:nth-child(3) { animation-delay: -480ms; }
+    @keyframes sec-eq {
+      0% { transform: scaleY(0.3); }
+      100% { transform: scaleY(1); }
+    }
+    .detached-return-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--rt-accent, #00e5ff) 46%, rgba(255,255,255,0.14));
+      background: color-mix(in srgb, var(--rt-accent, #00e5ff) 13%, #06090f);
+      color: var(--rt-accent, #00e5ff);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 150ms var(--rt-ease-spring), background 140ms ease, box-shadow 150ms ease;
+    }
+    .detached-return-btn:hover,
+    .detached-return-btn:focus-visible {
+      outline: none;
+      background: color-mix(in srgb, var(--rt-accent, #00e5ff) 24%, #06090f);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--rt-accent, #00e5ff) 26%, transparent);
+      transform: translateY(-0.5px);
+    }
+    .detached-return-btn:active { transform: scale(0.96); }
+    @media (prefers-reduced-motion: reduce) {
+      .sec-tab, .detached-return-btn, .sec-eq span { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="sec-bar">
+    <span class="sec-brand-dot" aria-hidden="true"></span>
+    <div id="sec-tab-strip" class="sec-strip" role="tablist"></div>
+    <button type="button" id="btn-detached-return" class="detached-return-btn" title="Return tabs back to Main Workspace (Ctrl+Shift+M)" aria-label="Return to Workspace">
+      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+        <path d="M6 10L2 14M2 14H5.5M2 14V10.5M10 6L14 2M14 2H10.5M14 2V5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Return to Workspace</span>
+    </button>
+  </header>
+  <script src="detached-window.js"></script>
+</body>
+</html>

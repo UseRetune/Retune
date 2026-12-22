@@ -1,0 +1,17 @@
+{
+  "schema": "retune.plugin.v1",
+  "packageType": "plugin",
+  "id": "social-column-zen",
+  "name": "Social Column Zen",
+  "version": "1.0.0",
+  "author": "Retune Reference Authors",
+  "license": "MIT",
+  "category": "interface",
+  "description": "Centers the primary reading column and softens visual noise on X and Instagram.",
+  "targetApps": ["x", "instagram"],
+  "origins": ["https://x.com", "https://twitter.com", "https://www.instagram.com"],
+  "permissions": ["dom:style"],
+  "trustLevel": "restricted-capability",
+  "entry": "index.js",
+  "defaultConfig": {}
+}

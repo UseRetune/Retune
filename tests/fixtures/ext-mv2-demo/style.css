@@ -1,0 +1,2 @@
+body[data-retune-mv2-styled] { outline: none; }
+html[data-retune-mv2-injected="true"] { --retune-mv2-active: 1; }

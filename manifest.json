@@ -1,0 +1,71 @@
+{
+  "manifest_version": 3,
+  "name": "Retune — The Web, Retuned",
+  "short_name": "Retune",
+  "version": "2.0.0",
+  "description": "Transform YouTube Music and user-authorized web applications with structural layouts, themes, Retune Studio, synced lyrics, and audio control.",
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "*://music.youtube.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "src/extension/background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Retune Control Deck",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://music.youtube.com/*"
+      ],
+      "css": [
+        "styles.css",
+        "src/runtime/retune-layouts.css"
+      ],
+      "js": [
+        "src/runtime/retune-trusted-html.js",
+        "src/plugins/playback-metadata.js",
+        "src/runtime/retune-audio-engine.js",
+        "content.js",
+        "src/runtime/retune-runtime.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "styles.css",
+        "src/runtime/retune-layouts.css",
+        "icons/icon-16.png",
+        "icons/icon-48.png",
+        "icons/icon-128.png"
+      ],
+      "matches": [
+        "*://music.youtube.com/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}

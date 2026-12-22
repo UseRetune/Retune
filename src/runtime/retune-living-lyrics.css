@@ -1,0 +1,525 @@
+/* Retune Living Lyrics Engine (src/runtime/retune-living-lyrics.css)
+ * 6 clock-driven styles, full wrapping (zero ellipsis), BiDi dir="auto",
+ * click-to-seek, polyphonic duet lanes, and strict reduced-motion / minimal quality support.
+ */
+
+.rt-living-lyrics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.rt-living-line {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  overflow: visible;
+  contain: layout style;
+  unicode-bidi: plaintext;
+  color: rgba(242, 245, 251, 0.54);
+  transition: color 180ms ease, background 180ms ease, opacity 180ms ease;
+}
+
+.rt-living-line:hover {
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.rt-living-line.is-active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.rt-living-line.is-past {
+  color: rgba(242, 245, 251, 0.44);
+}
+
+.rt-living-line.is-duet-right {
+  align-items: flex-end;
+  text-align: right;
+  align-self: flex-end;
+  max-width: 88%;
+  border-right: 2px solid color-mix(in srgb, var(--rt-accent-secondary, #5eead4) 55%, transparent);
+}
+
+.rt-living-line.is-duet-left {
+  align-items: flex-start;
+  text-align: left;
+  align-self: flex-start;
+  max-width: 88%;
+  border-left: 2px solid color-mix(in srgb, var(--rt-accent, #f0cf8e) 55%, transparent);
+}
+
+.rt-living-line.is-overlap-active {
+  background: color-mix(in srgb, var(--rt-accent, #f0cf8e) 11%, rgba(255, 255, 255, 0.04));
+}
+
+.rt-living-part-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rt-accent, #f0cf8e);
+  opacity: 0.86;
+}
+
+.rt-living-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.28em 0.34em;
+  line-height: 1.48;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rt-living-line.is-duet-right .rt-living-words {
+  justify-content: flex-end;
+}
+
+.rt-living-word {
+  position: relative;
+  display: inline-block;
+  --rt-word-progress: 0%;
+  border-radius: 4px;
+  padding: 0 1px;
+  transition: color 25ms linear, transform 45ms ease-out, text-shadow 45ms ease-out, opacity 40ms linear;
+}
+
+.rt-living-word:hover {
+  text-decoration: underline;
+  text-decoration-color: rgba(240, 207, 142, 0.55);
+  text-underline-offset: 4px;
+}
+
+/* Honest SYLLABLE 2.0 timing-state visual differentiation */
+.rt-living-line[data-timing-state="predicted"] .rt-living-word.is-current,
+.rt-living-line[data-timing-state="predicted"] .rt-living-word.is-sung {
+  opacity: 0.86;
+  text-decoration-style: dotted;
+}
+
+.rt-living-line[data-timing-state="refining"] .rt-living-word.is-current {
+  opacity: 0.93;
+}
+
+.rt-living-line[data-timing-state="manual"]::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--rt-accent, #f0cf8e);
+  opacity: 0.72;
+}
+
+.rt-living-syll {
+  display: inline-block;
+  --rt-syll-progress: 0%;
+  transition: color 25ms linear, transform 45ms ease-out;
+}
+
+/* 1. Liquid Fill */
+.rt-living-lyrics[data-living-style="liquid-fill"] .rt-living-word.is-sung,
+.rt-living-lyrics[data-living-style="liquid-fill"] .rt-living-word.is-current {
+  background-image: linear-gradient(
+    90deg,
+    var(--rt-accent, #f0cf8e) 0%,
+    #ffffff var(--rt-word-progress, 0%),
+    rgba(245, 247, 252, 0.58) calc(var(--rt-word-progress, 0%) + 6%)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rt-living-lyrics[data-living-style="liquid-fill"] .rt-living-word.is-sung {
+  color: #ffffff;
+  background-image: none;
+}
+
+/* 2. Kinetic Typography */
+.rt-living-lyrics[data-living-style="kinetic-typography"] .rt-living-word.is-current {
+  color: var(--rt-accent, #f0cf8e);
+  font-weight: 800;
+  transform: translateY(-2px) scale(1.06);
+}
+.rt-living-lyrics[data-living-style="kinetic-typography"] .rt-living-word.is-sung {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* 3. Vocal Bloom */
+.rt-living-lyrics[data-living-style="vocal-bloom"] .rt-living-word.is-current {
+  color: #ffffff;
+  text-shadow:
+    0 0 12px color-mix(in srgb, var(--rt-accent, #f0cf8e) 70%, transparent),
+    0 0 24px color-mix(in srgb, var(--rt-accent-secondary, #5eead4) 36%, transparent);
+}
+.rt-living-lyrics[data-living-style="vocal-bloom"] .rt-living-word.is-sung {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* 4. Spectral Ink */
+.rt-living-lyrics[data-living-style="spectral-ink"] .rt-living-word {
+  opacity: 0.48;
+}
+.rt-living-lyrics[data-living-style="spectral-ink"] .rt-living-word.is-current {
+  opacity: 1;
+  color: #ffffff;
+  font-weight: 700;
+  background: rgba(240, 207, 142, 0.14);
+}
+.rt-living-lyrics[data-living-style="spectral-ink"] .rt-living-word.is-sung {
+  opacity: 0.94;
+  color: var(--rt-accent, #f0cf8e);
+}
+
+/* 5. Phonetic Flow */
+.rt-living-lyrics[data-living-style="phonetic-flow"] .rt-living-syll.is-current {
+  color: var(--rt-accent, #f0cf8e);
+  font-weight: 800;
+  transform: translateY(-1.5px);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--rt-accent, #f0cf8e) 50%, transparent);
+}
+.rt-living-lyrics[data-living-style="phonetic-flow"] .rt-living-syll.is-sung {
+  color: #ffffff;
+}
+
+/* 6. Polyphonic Duet */
+.rt-living-lyrics[data-living-style="polyphonic-duet"] .rt-living-word.is-current {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+}
+.rt-living-lyrics[data-living-style="polyphonic-duet"] .rt-living-line.is-duet-right .rt-living-word.is-current {
+  color: var(--rt-accent-secondary, #5eead4);
+}
+.rt-living-lyrics[data-living-style="polyphonic-duet"] .rt-living-line.is-duet-left .rt-living-word.is-current {
+  color: var(--rt-accent, #f0cf8e);
+}
+
+/* Opaque Fullscreen Guarantee */
+.rt-lyrics-fullscreen-backdrop {
+  background: #06070b !important;
+  opacity: 1 !important;
+}
+
+/* Strict accessibility & Minimal Visual Quality respect */
+@media (prefers-reduced-motion: reduce) {
+  .rt-living-line,
+  .rt-living-word,
+  .rt-living-syll {
+    transition: none !important;
+    transform: none !important;
+    text-shadow: none !important;
+  }
+}
+
+html[data-visual-quality="minimal"] .rt-living-line,
+html[data-visual-quality="minimal"] .rt-living-word,
+html[data-visual-quality="minimal"] .rt-living-syll {
+  transition: none !important;
+  transform: none !important;
+  text-shadow: none !important;
+}
+
+/* Neural Word Sync (SYLLABLE) inline bar for Stage & Side Lyrics — sticky so it never scrolls out of view */
+.rt-neural-lyrics-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--rt-layer-sticky, 20);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border-radius: 9px;
+  background: rgba(8, 9, 14, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  font-size: 11px;
+  color: rgba(235, 240, 248, 0.86);
+}
+.rt-neural-lyrics-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 207, 142, 0.35);
+  background: rgba(240, 207, 142, 0.12);
+  color: #f0cf8e;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rt-neural-lyrics-btn.is-off {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(235, 240, 248, 0.72);
+}
+.rt-neural-lyrics-pill {
+  font-variant-numeric: tabular-nums;
+  color: rgba(210, 222, 238, 0.78);
+}
+.rt-neural-lyrics-pill.is-active {
+  color: #5eead4;
+}
+.rt-neural-lyrics-pill.is-warn {
+  color: #f0cf8e;
+}
+.rt-neural-lyrics-select {
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 10, 16, 0.85);
+  color: #f2f5fb;
+  font-size: 11px;
+}
+
+/* First-class compact Source trigger on all lyric surfaces */
+.rt-lyrics-source-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eef3fa;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rt-lyrics-source-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(240, 207, 142, 0.48);
+}
+
+/* Compact non-destructive Word Sync Offset control (Earlier / Later) */
+.rt-lyrics-offset-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+}
+.rt-lyrics-offset-btn,
+.rt-lyrics-offset-readout {
+  border: 0;
+  background: transparent;
+  color: rgba(232, 238, 246, 0.86);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rt-lyrics-offset-btn:hover:not(:disabled),
+.rt-lyrics-offset-readout:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.rt-lyrics-offset-btn:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+.rt-lyrics-offset-readout.is-shifted {
+  color: #f0cf8e;
+}
+.rt-lyrics-offset-input {
+  width: 56px;
+  padding: 2px 4px;
+  border-radius: 5px;
+  border: 1px solid rgba(240, 207, 142, 0.55);
+  background: rgba(5, 7, 11, 0.95);
+  color: #f4f7fb;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.rt-lyrics-offset-group .hidden {
+  display: none !important;
+}
+
+/* Portal-mounted Lyrics Source Selector Dialog (above Stage, Fullscreen Lyrics & YouTube Studio) */
+#retune-lyrics-source-overlay.rt-lss-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--rt-layer-dialog, 10050);
+  background: rgba(4, 6, 10, 0.68);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  box-sizing: border-box;
+  font-family: var(--rt-font-sans, 'Inter', system-ui, sans-serif);
+}
+.rt-lss-panel {
+  width: min(640px, calc(100vw - 36px));
+  max-height: min(680px, calc(100vh - 36px));
+  display: flex;
+  flex-direction: column;
+  background: rgba(11, 13, 19, 0.98);
+  color: #f0f4fa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+.rt-lss-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.rt-lss-id-col { min-width: 0; flex: 1; }
+.rt-lss-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rt-lss-title { font-size: 15px; font-weight: 700; color: #ffffff; }
+.rt-lss-sub { font-size: 11.5px; color: rgba(215, 224, 240, 0.72); margin-top: 3px; }
+.rt-lss-close {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.rt-lss-close:hover { background: rgba(255, 255, 255, 0.12); }
+.rt-lss-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.rt-lss-tab {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(220, 230, 245, 0.8);
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rt-lss-tab.is-active {
+  background: rgba(216, 182, 106, 0.18);
+  border-color: rgba(216, 182, 106, 0.5);
+  color: #fff6e0;
+}
+.rt-lss-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rt-lss-search-row,
+.rt-lss-actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.rt-lss-actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.rt-lss-input,
+.rt-lss-textarea {
+  flex: 1;
+  min-width: 180px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(5, 7, 11, 0.9);
+  color: #f4f7fb;
+  font-size: 12px;
+  font-family: inherit;
+}
+.rt-lss-textarea { min-height: 150px; resize: vertical; font-family: var(--rt-font-mono, ui-monospace, monospace); }
+.rt-lss-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eef3fa;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rt-lss-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.13); }
+.rt-lss-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.rt-lss-btn.is-primary {
+  background: rgba(216, 182, 106, 0.22);
+  border-color: rgba(216, 182, 106, 0.55);
+  color: #fff6e0;
+}
+.rt-lss-list { display: flex; flex-direction: column; gap: 8px; }
+.rt-lss-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rt-lss-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.rt-lss-card-meta { min-width: 0; flex: 1; }
+.rt-lss-card-title { font-size: 13px; font-weight: 650; color: #fff; }
+.rt-lss-card-sub { font-size: 11px; color: rgba(205, 218, 236, 0.72); }
+.rt-lss-card-badges { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; }
+.rt-lss-card-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.rt-lss-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+}
+.rt-lss-badge.is-word { border-color: rgba(94, 234, 212, 0.45); background: rgba(94, 234, 212, 0.14); color: #5eead4; }
+.rt-lss-badge.is-line { border-color: rgba(216, 182, 106, 0.45); background: rgba(216, 182, 106, 0.14); color: #f0cf8e; }
+.rt-lss-badge.is-captions { border-color: rgba(147, 197, 253, 0.45); background: rgba(147, 197, 253, 0.14); color: #93c5fd; }
+.rt-lss-msg, .rt-lss-hint { font-size: 11.5px; color: rgba(215, 224, 240, 0.78); }
+.rt-lss-msg.is-error, .rt-lss-err-line { color: #fca5a5; }
+.rt-lss-warn-line { color: #fcd34d; }
+.rt-lss-preview {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rt-lss-diff-line { font-weight: 600; color: #5eead4; }
+.rt-lss-preview-ln { color: rgba(235, 240, 248, 0.85); }
+.rt-lss-section-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(190, 204, 224, 0.65); margin-top: 4px; }

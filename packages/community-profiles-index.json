@@ -1,0 +1,15 @@
+{
+  "schema": "retune.profile-directory.v1",
+  "note": "Optional static reference index of sample portable Retune profiles (local-first, no central server required).",
+  "profiles": [
+    {
+      "id": "sample-oled-curator",
+      "handle": "oled-curator",
+      "displayName": "Retune Reference Listener",
+      "description": "Local reference profile showcasing curated public playlists and retune-signature layout settings.",
+      "accentColor": "#00E5FF",
+      "repoRef": "",
+      "localFixture": true
+    }
+  ]
+}

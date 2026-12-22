@@ -1,0 +1,77 @@
+{
+  "schema": "retune.index.v1",
+  "name": "Retune Bundled Reference Community Index",
+  "description": "Local-first static package index demonstrating portable themes and scoped SDK plugins without requiring a central server.",
+  "packages": [
+    {
+      "id": "compact-focus-mode",
+      "name": "Compact Focus Mode",
+      "version": "1.0.0",
+      "packageType": "plugin",
+      "author": "Retune Reference Authors",
+      "license": "MIT",
+      "description": "Adds an optional distraction-free focus toggle (Alt+Shift+F) across authorized apps.",
+      "supportedApps": ["*"],
+      "permissions": ["dom:style", "shortcuts"],
+      "trustLevel": "restricted-capability",
+      "sourceType": "local-dir",
+      "sourceLocation": "plugins/examples/compact-focus-mode"
+    },
+    {
+      "id": "ytm-quick-bookmarks",
+      "name": "YTM Quick Bookmarks",
+      "version": "1.0.0",
+      "packageType": "plugin",
+      "author": "Retune Reference Authors",
+      "license": "MIT",
+      "description": "Save and jump to track timestamp bookmarks on YouTube Music.",
+      "supportedApps": ["youtube-music"],
+      "permissions": ["dom:style", "shortcuts", "storage:scoped"],
+      "trustLevel": "restricted-capability",
+      "sourceType": "local-dir",
+      "sourceLocation": "plugins/examples/ytm-quick-bookmarks"
+    },
+    {
+      "id": "social-column-zen",
+      "name": "Social Column Zen",
+      "version": "1.0.0",
+      "packageType": "plugin",
+      "author": "Retune Reference Authors",
+      "license": "MIT",
+      "description": "Centers the primary reading column and reduces noise on X and Instagram.",
+      "supportedApps": ["x", "instagram"],
+      "permissions": ["dom:style"],
+      "trustLevel": "restricted-capability",
+      "sourceType": "local-dir",
+      "sourceLocation": "plugins/examples/social-column-zen"
+    },
+    {
+      "id": "amber-hi-fi",
+      "name": "Amber Hi-Fi Rack Theme",
+      "version": "1.0.0",
+      "packageType": "theme",
+      "author": "Retune Reference Authors",
+      "license": "MIT",
+      "description": "Warm brushed slate surfaces with vintage VU amber accents.",
+      "supportedApps": ["*"],
+      "permissions": [],
+      "trustLevel": "declarative",
+      "sourceType": "local-file",
+      "sourceLocation": "themes/examples/retune-amber-hi-fi.retune-theme.json"
+    },
+    {
+      "id": "monochrome-editorial",
+      "name": "Monochrome Editorial Theme",
+      "version": "1.0.0",
+      "packageType": "theme",
+      "author": "Retune Reference Authors",
+      "license": "MIT",
+      "description": "Zero-chroma listening theme focused on typography and cover art.",
+      "supportedApps": ["*"],
+      "permissions": [],
+      "trustLevel": "declarative",
+      "sourceType": "local-file",
+      "sourceLocation": "themes/examples/monochrome-editorial.retune-theme.json"
+    }
+  ]
+}

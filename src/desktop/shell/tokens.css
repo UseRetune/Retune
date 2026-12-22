@@ -1,0 +1,155 @@
+/* Retune REBIRTH Design Tokens & Local Offline Typography (tokens.css) */
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../../../assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../../../assets/fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D7-02D9, U+02DB, U+02DD-02FF, U+0300-036F, U+1E00-1EFF, U+20A0-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../assets/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../assets/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D7-02D9, U+02DB, U+02DD-02FF, U+0300-036F, U+1E00-1EFF, U+20A0-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../assets/fonts/inter-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../assets/fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../assets/fonts/geist-mono-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D7-02D9, U+02DB, U+02DD-02FF, U+0300-036F, U+1E00-1EFF;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../assets/fonts/geist-mono-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+:root {
+  /* Typographic Families & International / BiDi Fallbacks */
+  --rt-font-display: 'Plus Jakarta Sans', 'Inter', 'Segoe UI Variable Display', 'Segoe UI', 'Microsoft YaHei', 'Malgun Gothic', system-ui, sans-serif;
+  --rt-font-sans: 'Inter', 'Plus Jakarta Sans', 'Segoe UI Variable', 'Segoe UI', 'Tahoma', 'Meiryo', 'Microsoft YaHei', 'Malgun Gothic', system-ui, sans-serif;
+  --rt-font-mono: 'Geist Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* Type Scale Tokens */
+  --rt-text-display: 28px;
+  --rt-text-h1: 22px;
+  --rt-text-h2: 16px;
+  --rt-text-title: 14px;
+  --rt-text-body: 13px;
+  --rt-text-label: 12px;
+  --rt-text-meta: 11px;
+  --rt-text-micro: 10px;
+  --rt-track-display: -0.025em;
+  --rt-track-tight: -0.015em;
+  --rt-track-wide: 0.08em;
+
+  /* Theme Accent Defaults (shared across Shell, Mini Player, Detached & Immersive windows) */
+  --rt-text: #f5f5f5;
+  --rt-text-muted: #a8a8ad;
+  --rt-accent: #d8b66a;
+  --rt-accent-bright: #f3dda4;
+  --rt-accent-2: #c8c8ce;
+  --rt-on-accent: #0b0b0d;
+
+  /* Chromatic Motion Architecture (crisp ease-out + sub-240ms responsive transitions) */
+  --rt-ease-crisp: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --rt-ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --rt-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --rt-ease-drawer: cubic-bezier(0.22, 0.85, 0.25, 1);
+  --rt-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --rt-motion-press: 75ms;
+  --rt-motion-hover: 85ms;
+  --rt-motion-icon: 120ms;
+  --rt-motion-popover: 145ms;
+  --rt-motion-panel: 190ms;
+  --rt-motion-rail: 200ms;
+  --rt-motion-stage: 240ms;
+  --rt-motion-hover-scale: 1.02;
+  --rt-motion-press-scale: 0.96;
+  --rt-dur-instant: 75ms;
+  --rt-dur-fast: 115ms;
+  --rt-dur-med: 165ms;
+  --rt-dur-slow: 240ms;
+
+  --rt-press-scale: 0.96;
+  --rt-press-action: 0.945;
+  --rt-lift-y: -1px;
+  --rt-focus-ring: 0 0 0 2px color-mix(in srgb, var(--rt-accent, #d8b66a) 46%, transparent);
+  --rt-glow-soft: 0 0 18px color-mix(in srgb, var(--rt-accent, #d8b66a) 18%, transparent);
+  --rt-glow-strong: 0 0 28px color-mix(in srgb, var(--rt-accent, #d8b66a) 32%, transparent);
+  --rt-elev-popover: 0 22px 54px rgba(0, 0, 0, 0.90), 0 0 0 1px rgba(255, 255, 255, 0.07) inset;
+  --rt-elev-modal: 0 32px 84px rgba(0, 0, 0, 0.95), 0 0 40px color-mix(in srgb, var(--rt-accent, #d8b66a) 12%, transparent);
+}
+
+html[data-typography="editorial"] {
+  --rt-font-display: 'Plus Jakarta Sans', 'Inter', Georgia, 'Segoe UI', serif;
+  --rt-font-sans: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+html[data-typography="compact-mono"] {
+  --rt-font-display: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --rt-font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+html[data-typography="system-native"] {
+  --rt-font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --rt-font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --rt-font-mono: 'Cascadia Code', Consolas, monospace;
+}
+
+html[data-visual-quality="minimal"] {
+  --rt-dur-instant: 0ms;
+  --rt-dur-fast: 0ms;
+  --rt-dur-med: 0ms;
+  --rt-dur-slow: 0ms;
+  --rt-press-scale: 1;
+  --rt-press-action: 1;
+  --rt-lift-y: 0px;
+  --rt-glow-soft: none;
+  --rt-glow-strong: none;
+}
+
+html[data-visual-quality="balanced"] {
+  --rt-dur-fast: 105ms;
+  --rt-dur-med: 150ms;
+  --rt-glow-strong: 0 0 16px color-mix(in srgb, var(--rt-accent, #d8b66a) 18%, transparent);
+}

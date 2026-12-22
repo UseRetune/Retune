@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en" data-shell-theme="champagne" data-visual-quality="pizzazz">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: http: data: blob: retune-asset:; media-src 'self' blob: mediastream: retune-asset:;"
+  />
+  <title>Retune Mini Player</title>
+  <link rel="stylesheet" href="shell/tokens.css" />
+  <link rel="stylesheet" href="../runtime/retune-living-lyrics.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #04060a;
+      color: var(--rt-text, #f2f5fb);
+      font-family: var(--rt-font-sans);
+      user-select: none;
+    }
+    .hidden { display: none !important; }
+
+    .mini-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(ellipse 85% 75% at 14% 16%, color-mix(in srgb, var(--rt-accent, #d8b66a) 12%, transparent), transparent 68%),
+        radial-gradient(ellipse 80% 70% at 88% 86%, rgba(200, 200, 206, 0.08), transparent 72%),
+        var(--rt-bg, #050507);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      overflow: hidden;
+    }
+
+    /* Subtle tactile resize-edge indicator in bottom-right corner */
+    .mini-resize-hint {
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      opacity: 0.35;
+      background: linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, 0.45) 52%, transparent 58%, transparent 72%, rgba(255, 255, 255, 0.45) 74%, transparent 80%);
+      z-index: 30;
+    }
+
+    /* Top Bar — Full empty region drags native OS window */
+    .mini-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 32px;
+      padding: 0 8px 0 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+      background: rgba(6, 9, 16, 0.78);
+      -webkit-app-region: drag;
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 20;
+    }
+    .mini-brand-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 0 1 auto;
+    }
+    .mini-brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rt-accent, #d8b66a);
+      box-shadow: 0 0 8px var(--rt-accent, #d8b66a);
+      flex-shrink: 0;
+    }
+    .mini-preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 20px;
+      padding: 0 7px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--rt-text, #f2f5fb);
+      font-family: var(--rt-font-display);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-app-region: no-drag;
+      white-space: nowrap;
+      transition: background 130ms ease, border-color 130ms ease, transform 120ms var(--rt-ease-spring);
+    }
+    .mini-preset-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: color-mix(in srgb, var(--rt-accent, #d8b66a) 42%, transparent);
+    }
+    .mini-preset-btn:active { transform: scale(0.95); }
+
+    /* Modular Toggles Strip */
+    .mini-module-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      padding: 2px;
+      -webkit-app-region: no-drag;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .mini-module-bar::-webkit-scrollbar { display: none; }
+    .mini-mod-btn {
+      height: 18px;
+      padding: 0 5px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--rt-text-muted, #98a2b3);
+      font-family: var(--rt-font-sans);
+      font-size: 9.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 130ms ease, color 130ms ease, transform 120ms var(--rt-ease-spring);
+    }
+    .mini-mod-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .mini-mod-btn.is-active {
+      background: color-mix(in srgb, var(--rt-accent, #d8b66a) 22%, rgba(255, 255, 255, 0.08));
+      color: var(--rt-accent, #d8b66a);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--rt-accent, #d8b66a) 18%, transparent);
+    }
+    .mini-mod-btn:active { transform: scale(0.93); }
+
+    .mini-top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      -webkit-app-region: no-drag;
+      flex-shrink: 0;
+    }
+    .mini-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--rt-text-muted, #98a2b3);
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease, transform 120ms var(--rt-ease-spring);
+    }
+    .mini-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.085);
+      color: var(--rt-text, #f2f5fb);
+    }
+    .mini-icon-btn.is-active {
+      color: var(--rt-accent, #d8b66a);
+      background: color-mix(in srgb, var(--rt-accent, #d8b66a) 15%, transparent);
+    }
+    .mini-icon-btn:active { transform: scale(0.91); }
+    .mini-icon-btn:focus-visible,
+    .mini-mod-btn:focus-visible,
+    .mini-preset-btn:focus-visible {
+      outline: 2px solid var(--rt-accent, #d8b66a);
+      outline-offset: 1px;
+    }
+    .mini-icon-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    /* Preset Popover Menu */
+    .mini-preset-popover {
+      position: absolute;
+      top: 36px;
+      left: 10px;
+      z-index: 40;
+      width: 210px;
+      max-height: calc(100vh - 50px);
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 11px;
+      background: rgba(7, 10, 18, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mini-preset-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 6px 8px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #d6dfee;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .mini-preset-opt:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+    .mini-preset-opt.is-active {
+      background: color-mix(in srgb, var(--rt-accent, #d8b66a) 16%, transparent);
+      color: var(--rt-accent, #d8b66a);
+      font-weight: 600;
+    }
+    .mini-preset-opt-tag {
+      font-size: 9.5px;
+      opacity: 0.68;
+      font-family: var(--rt-font-mono);
+    }
+
+    /* Adaptive Modular Body */
+    .mini-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px 9px;
+      gap: 7px;
+    }
+
+    /* Compact Header Track Identity Row */
+    .mini-main-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 0 0 auto;
+    }
+    .mini-art-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      overflow: hidden;
+      flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+    .mini-art-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mini-art-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(216, 182, 106, 0.2), rgba(200, 200, 206, 0.16));
+      color: var(--rt-accent, #d8b66a);
+      font-family: var(--rt-font-display);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .mini-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .mini-title {
+      font-family: var(--rt-font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      unicode-bidi: plaintext;
+    }
+    .mini-artist {
+      font-size: 11.5px;
+      color: var(--rt-text-muted, #98a2b3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      unicode-bidi: plaintext;
+      margin-top: 1px;
+    }
+    .mini-badge {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 600;
+      background: color-mix(in srgb, var(--rt-accent, #d8b66a) 14%, transparent);
+      color: var(--rt-accent, #d8b66a);
+      border: 1px solid color-mix(in srgb, var(--rt-accent, #d8b66a) 28%, transparent);
+    }
+
+    /* Adaptive Modular Stage */
+    .mini-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+    }
+    .mini-primary-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+    }
+    .mini-primary-grid[data-lyrics-placement="side"] {
+      flex-direction: row;
+      align-items: stretch;
+    }
+    .mini-primary-grid[data-lyrics-placement="side"] #mini-media-stage {
+      flex: var(--mini-media-grow, 1.15) 1 0%;
+      min-width: 140px;
+      min-height: 0;
+    }
+    .mini-primary-grid[data-lyrics-placement="side"] #mini-lyrics-pane {
+      flex: var(--mini-lyrics-grow, 1) 1 0%;
+      min-width: 140px;
+      min-height: 0;
+    }
+    .mini-primary-grid[data-lyrics-placement="below"] #mini-media-stage {
+      flex: var(--mini-media-grow, 1.18) 1 0%;
+      min-height: 112px;
+      overflow: hidden;
+    }
+    .mini-primary-grid[data-lyrics-placement="below"] #mini-lyrics-pane {
+      flex: var(--mini-lyrics-grow, 1) 1 0%;
+      min-height: 82px;
+      overflow: hidden;
+    }
+
+    /* Interactive Splitters */
+    .mini-splitter {
+      flex: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ns-resize;
+      -webkit-app-region: no-drag;
+      position: relative;
+      z-index: 15;
+      touch-action: none;
+    }
+    .mini-splitter::after {
+      content: '';
+      width: 34px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      transition: background 140ms ease, transform 140ms ease;
+    }
+    .mini-splitter:hover::after,
+    .mini-splitter:focus-visible::after,
+    .mini-splitter.is-dragging::after {
+      background: var(--rt-accent, #d8b66a);
+      transform: scaleX(1.18);
+    }
+    .mini-splitter:focus-visible { outline: none; }
+    .mini-primary-grid[data-lyrics-placement="side"] > .mini-splitter.is-primary {
+      cursor: ew-resize;
+    }
+    .mini-primary-grid[data-lyrics-placement="side"] > .mini-splitter.is-primary::after {
+      width: 3px;
+      height: 34px;
+      transform: none;
+    }
+    .mini-primary-grid[data-lyrics-placement="side"] > .mini-splitter.is-primary:hover::after {
+      transform: scaleY(1.18);
+    }
+    .mini-overlay-splitter {
+      height: 8px;
+      flex: 0 0 auto;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: ns-resize;
+    }
+    .mini-overlay-splitter::after {
+      content: '';
+      width: 36px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .mini-primary-grid[data-lyrics-placement="overlay"] .mini-overlay-splitter {
+      display: flex;
+    }
+
+    /* Media Stage (Video + optional Hero Artwork + Overlay Lyrics) */
+    #mini-media-stage {
+      position: relative;
+      flex: 1 1 0%;
+      min-width: 0;
+      min-height: 0;
+      border-radius: 11px;
+      overflow: hidden;
+      background: rgba(2, 4, 9, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #mini-video-pane {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #020307;
+    }
+    #mini-video-el,
+    #mini-video-frame {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .mini-video-pill {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(3, 6, 12, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--rt-font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--rt-accent, #d8b66a);
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+    }
+    body[data-video-badge="off"] #mini-video-pill {
+      display: none !important;
+    }
+    body[data-video-badge="hover"] #mini-video-pill {
+      opacity: 0;
+    }
+    body[data-video-badge="hover"] #mini-video-pane:hover #mini-video-pill,
+    body[data-video-badge="hover"] #mini-video-pane:focus-within #mini-video-pill {
+      opacity: 1;
+    }
+    .mini-video-status {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      text-align: center;
+      background: rgba(3, 5, 10, 0.88);
+    }
+    .mini-video-status-text {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #cad4e4;
+      max-width: 280px;
+    }
+    .mini-video-pip-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--rt-accent, #d8b66a) 46%, transparent);
+      background: color-mix(in srgb, var(--rt-accent, #d8b66a) 16%, transparent);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #mini-art-hero {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rt-accent, #d8b66a) 12%, transparent), rgba(4, 6, 11, 0.92));
+    }
+    #mini-art-hero img {
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Synchronized Lyrics Pane — Rebuilt: Zero Truncation, Interactive Seek, Smooth Scroll */
+    #mini-lyrics-pane {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 82px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mini-primary-grid[data-lyrics-placement="overlay"] #mini-lyrics-pane {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      max-height: var(--mini-overlay-pct, 46%);
+      min-height: 64px;
+      z-index: 12;
+      background: linear-gradient(180deg, rgba(4, 6, 12, 0.76), rgba(4, 6, 12, 0.92));
+      backdrop-filter: blur(14px);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .mini-lyrics-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 26px 12px 34px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+      scroll-behavior: smooth;
+    }
+    .mini-lyrics-viewport::-webkit-scrollbar { width: 5px; }
+    .mini-lyrics-viewport::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+    }
+    .mini-lyrics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mini-lyric-line {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 5px 8px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      text-align: left;
+      font-family: var(--rt-font-display);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.44;
+      color: rgba(235, 240, 250, 0.44);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      unicode-bidi: plaintext;
+      transform: scale(0.985);
+      transform-origin: left center;
+      transition:
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 240ms ease,
+        color 240ms ease,
+        background 160ms ease,
+        text-shadow 260ms ease;
+    }
+    .mini-lyric-line.is-seekable {
+      cursor: pointer;
+    }
+    .mini-lyric-line.is-seekable:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .mini-lyric-line.is-seekable:focus-visible {
+      outline: 2px solid var(--rt-accent, #d8b66a);
+      outline-offset: 1px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .mini-lyric-line.is-past {
+      color: rgba(226, 232, 245, 0.36);
+    }
+    .mini-lyric-line.is-prev,
+    .mini-lyric-line.is-next {
+      color: rgba(235, 240, 250, 0.64);
+    }
+    .mini-lyric-line.is-active {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      transform: scale(1.015);
+      background: color-mix(in srgb, var(--rt-accent, #d8b66a) 10%, rgba(255, 255, 255, 0.03));
+      text-shadow: 0 0 18px color-mix(in srgb, var(--rt-accent, #d8b66a) 48%, transparent);
+    }
+    .mini-lyric-line.is-plain {
+      color: rgba(238, 242, 250, 0.82);
+      cursor: default;
+      transform: none;
+    }
+    .mini-lyric-text {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .mini-lyric-ts {
+      flex: 0 0 auto;
+      font-family: var(--rt-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10px;
+      color: var(--rt-accent, #d8b66a);
+      opacity: 0;
+      padding-top: 2px;
+      transition: opacity 140ms ease;
+    }
+    .mini-lyric-line.is-seekable:hover .mini-lyric-ts,
+    .mini-lyric-line.is-seekable:focus-visible .mini-lyric-ts {
+      opacity: 0.9;
+    }
+    .mini-lyric-word {
+      display: inline;
+      color: rgba(255, 255, 255, 0.56);
+      transition: color 120ms ease, text-shadow 140ms ease;
+    }
+    .mini-lyric-line.is-active .mini-lyric-word.is-word-past { color: #ffffff; }
+    .mini-lyric-line.is-active .mini-lyric-word.is-word-active {
+      color: var(--rt-accent, #d8b66a);
+      text-shadow: 0 0 12px color-mix(in srgb, var(--rt-accent, #d8b66a) 55%, transparent);
+    }
+    .mini-lyrics-resync-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      z-index: 6;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--rt-accent, #d8b66a) 48%, transparent);
+      background: rgba(6, 10, 18, 0.92);
+      color: var(--rt-accent, #d8b66a);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.72);
+      transition: transform 130ms var(--rt-ease-spring), background 130ms ease;
+    }
+    .mini-lyrics-resync-btn:hover {
+      background: color-mix(in srgb, var(--rt-accent, #d8b66a) 16%, rgba(6, 10, 18, 0.96));
+    }
+
+    /* Visualizer & Queue Panes */
+    #mini-visualizer-pane {
+      flex: 0 0 var(--mini-vis-h, 74px);
+      min-height: 44px;
+      max-height: 180px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      padding: 4px 6px;
+      overflow: hidden;
+    }
+    #mini-vis-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #mini-queue-pane {
+      flex: 0 0 var(--mini-queue-h, 104px);
+      min-height: 64px;
+      max-height: 220px;
+      overflow-y: auto;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    }
+    #mini-queue-pane::-webkit-scrollbar { width: 5px; }
+    #mini-queue-pane::-webkit-scrollbar-track { background: transparent; }
+    #mini-queue-pane::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+    .mini-queue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 7px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+    .mini-queue-row:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+    .mini-queue-row.is-current {
+      background: color-mix(in srgb, var(--rt-accent, #d8b66a) 14%, transparent);
+      color: var(--rt-accent, #d8b66a);
+      font-weight: 600;
+    }
+    .mini-queue-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Controls & Scrub Bar */
+    .mini-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    .mini-transport {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .mini-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--rt-accent, #d8b66a);
+      color: #04060a;
+      cursor: pointer;
+      transition: transform 140ms var(--rt-ease-spring), filter 120ms ease;
+    }
+    .mini-play-btn:hover { filter: brightness(1.08); }
+    .mini-play-btn:active { transform: scale(0.91); }
+    .mini-play-btn svg { width: 14px; height: 14px; fill: currentColor; }
+
+    .mini-scrub-group {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .mini-clock {
+      font-family: var(--rt-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      color: var(--rt-text-muted, #98a2b3);
+      flex: 0 0 auto;
+    }
+    .mini-vol-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+    }
+    .mini-vol-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 5px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--rt-text-primary, #f5f5f5);
+      cursor: pointer;
+      transition: background 90ms ease, transform 75ms ease;
+    }
+    .mini-vol-trigger:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .mini-vol-trigger:active {
+      transform: scale(0.95);
+    }
+    .mini-liquid-vol-svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+    .mini-vol-base {
+      color: rgba(200, 200, 206, 0.44);
+    }
+    .mini-vol-slash {
+      display: none;
+      color: var(--rt-text-secondary, #a8a8ad);
+    }
+    .mini-vol-group[data-muted="true"] .mini-vol-slash {
+      display: block;
+    }
+    .mini-vol-group[data-muted="true"] .mini-vol-liquid-fill {
+      opacity: 0.14;
+    }
+    .mini-vol-pct {
+      font-family: var(--rt-font-mono);
+      font-variant-numeric: tabular-nums;
+      min-width: 32px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--rt-text-secondary, #a8a8ad);
+    }
+    .mini-vol-range-wrap {
+      width: 64px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .mini-range {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
+    .mini-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--rt-accent, #d8b66a);
+      box-shadow: 0 0 8px var(--rt-accent, #d8b66a);
+    }
+
+    @media (max-width: 440px) {
+      .mini-preset-btn span { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+      .mini-lyrics-viewport { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body data-mini-mode="compact" data-video-badge="hover">
+  <div class="mini-shell">
+    <header class="mini-topbar">
+      <div class="mini-brand-wrap">
+        <span class="mini-brand-dot" aria-hidden="true"></span>
+        <button type="button" id="mini-btn-preset" class="mini-preset-btn" title="Choose Mini Player Preset" aria-expanded="false">
+          <span id="mini-preset-label">Compact</span>
+          <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="mini-module-bar" role="group" aria-label="Mini Player Modules">
+        <button type="button" class="mini-mod-btn" data-module="video" title="Toggle Integrated Live Video">Video</button>
+        <button type="button" class="mini-mod-btn is-active" data-module="artwork" title="Toggle Album Artwork">Art</button>
+        <button type="button" class="mini-mod-btn" data-module="lyrics" title="Toggle Synchronized Lyrics">Lyrics</button>
+        <button type="button" class="mini-mod-btn" data-module="visualizer" title="Toggle Visualizer">Vis</button>
+        <button type="button" class="mini-mod-btn" data-module="volume" title="Toggle Volume Control">Vol</button>
+        <button type="button" class="mini-mod-btn" data-module="queue" title="Toggle Queue">Queue</button>
+      </div>
+
+      <div class="mini-top-actions">
+        <button type="button" class="mini-icon-btn hidden" id="mini-btn-lyrics-pos" title="Lyrics Layout (Below / Side / Overlay)" aria-label="Cycle Lyrics Placement">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="mini-icon-btn hidden" id="mini-btn-aspect" title="Lock 16:9 Video Aspect Ratio" aria-label="Aspect Ratio Lock">
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h2v4H7zM15 10h2v4h-2z"/></svg>
+        </button>
+        <button type="button" class="mini-icon-btn hidden" id="mini-btn-badge-mode" title="Video Badge Mode (Hover / Always / Off)" aria-label="Cycle Video Transport Badge">
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="6"/><circle cx="9" cy="12" r="2.2" fill="currentColor"/></svg>
+        </button>
+        <button type="button" class="mini-icon-btn" id="mini-btn-smart" title="Smart Auto Composition (Video / Lyrics / Artwork per Track)" aria-label="Smart Mini Player Mode">
+          <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="mini-icon-btn is-active" id="mini-btn-aot" title="Pin Always on Top" aria-label="Always on Top">
+          <svg viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 7 3 3H7l3-3-1-7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="mini-icon-btn" id="mini-btn-pip" title="Native Video Picture-in-Picture" aria-label="Native Video PiP">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="11" width="7" height="5" rx="1"/></svg>
+        </button>
+        <button type="button" class="mini-icon-btn" id="mini-btn-return" title="Return to Main App" aria-label="Return to App">
+          <svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="mini-icon-btn" id="mini-btn-close" title="Close Mini Player" aria-label="Close Mini Player">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="mini-preset-popover" class="mini-preset-popover hidden" role="menu" aria-label="Mini Player Presets"></div>
+
+    <div class="mini-body">
+      <div class="mini-main-row" id="mini-header-row">
+        <div class="mini-art-thumb" id="mini-art-thumb">
+          <div class="mini-art-fallback" id="mini-art-fallback">R</div>
+        </div>
+        <div class="mini-meta" id="mini-meta">
+          <div class="mini-title" id="mini-title">No Track Playing</div>
+          <div class="mini-artist" id="mini-artist">Retune Audio</div>
+          <span class="mini-badge hidden" id="mini-spatial-badge"></span>
+        </div>
+      </div>
+
+      <div class="mini-stage" id="mini-stage">
+        <div class="mini-primary-grid" id="mini-primary-grid" data-lyrics-placement="below">
+          <div id="mini-media-stage" class="hidden">
+            <div id="mini-video-pane" class="hidden" tabindex="0">
+              <video id="mini-video-el" muted playsinline autoplay></video>
+              <img id="mini-video-frame" class="hidden" alt="Live Video Stream" />
+              <span id="mini-video-pill" class="mini-video-pill hidden">LIVE</span>
+              <div id="mini-video-status" class="mini-video-status hidden">
+                <div id="mini-video-status-text" class="mini-video-status-text">Connecting video stream...</div>
+                <button type="button" id="mini-video-pip-fallback" class="mini-video-pip-btn">Open Native Video PiP</button>
+              </div>
+            </div>
+            <div id="mini-art-hero" class="hidden"></div>
+          </div>
+
+          <div id="mini-splitter-primary" class="mini-splitter is-primary hidden" role="separator" tabindex="0" aria-label="Resize media stage and lyrics pane" title="Drag or use arrow keys to resize; double-click to reset"></div>
+
+          <div id="mini-lyrics-pane" class="hidden" aria-label="Synchronized Lyrics">
+            <div id="mini-splitter-overlay" class="mini-overlay-splitter" role="separator" tabindex="0" aria-label="Resize overlay lyrics height" title="Drag to resize overlay height; double-click to reset"></div>
+            <div class="mini-lyrics-head" style="display:flex;align-items:center;justify-content:space-between;gap:5px;padding:4px 8px;border-bottom:1px solid rgba(255,255,255,0.06);background:rgba(6,8,14,0.68);font-size:10px;flex:0 0 auto;">
+              <span id="mini-lyrics-source-label" style="color:rgba(215,224,240,0.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;">Lyrics</span>
+              <div id="mini-lyrics-offset-group" style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;" role="group" aria-label="Lyric sync timing offset">
+                <button type="button" id="mini-offset-minus" class="mini-mod-btn" style="padding:1px 5px;font-size:10px;" title="Show lyrics 25 ms earlier (−25 ms)">−</button>
+                <span id="mini-offset-readout" style="font-variant-numeric:tabular-nums;color:rgba(232,238,246,0.85);padding:0 2px;white-space:nowrap;" title="Negative = Earlier, Positive = Later">0ms</span>
+                <button type="button" id="mini-offset-plus" class="mini-mod-btn" style="padding:1px 5px;font-size:10px;" title="Show lyrics 25 ms later (+25 ms)">+</button>
+                <button type="button" id="mini-offset-reset" class="mini-mod-btn" style="padding:1px 4px;font-size:10px;" title="Reset lyric timing offset to 0 ms">↺</button>
+              </div>
+              <button type="button" id="mini-lyrics-source-btn" class="mini-mod-btn" style="border:1px solid rgba(255,255,255,0.16);padding:1px 7px;flex-shrink:0;" title="Open Lyrics Source Selector in main window">Source ▾</button>
+            </div>
+            <div class="mini-lyrics-viewport" id="mini-lyrics-viewport">
+              <div class="mini-lyrics-list" id="mini-lyrics-list"></div>
+            </div>
+            <button type="button" id="mini-lyrics-resync-btn" class="mini-lyrics-resync-btn hidden">Resume Sync</button>
+          </div>
+        </div>
+
+        <div id="mini-splitter-vis" class="mini-splitter hidden" role="separator" tabindex="0" aria-label="Resize visualizer height" title="Drag to resize visualizer height; double-click to reset"></div>
+        <div id="mini-visualizer-pane" class="hidden">
+          <canvas id="mini-vis-canvas" width="380" height="72"></canvas>
+        </div>
+
+        <div id="mini-splitter-queue" class="mini-splitter hidden" role="separator" tabindex="0" aria-label="Resize queue height" title="Drag to resize queue height; double-click to reset"></div>
+        <div id="mini-queue-pane" class="hidden" aria-label="Playback Queue"></div>
+      </div>
+
+      <div class="mini-controls-row" id="mini-controls-row">
+        <div class="mini-transport">
+          <button type="button" class="mini-icon-btn" id="mini-btn-prev" aria-label="Previous Track">
+            <svg viewBox="0 0 24 24"><path d="M19 20L9 12l10-8v16zM5 19V5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="mini-play-btn" id="mini-btn-play" aria-label="Play or Pause">
+            <svg id="mini-play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button type="button" class="mini-icon-btn" id="mini-btn-next" aria-label="Next Track">
+            <svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8V4zM19 5v14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="mini-scrub-group" id="mini-scrub-group">
+          <span class="mini-clock" id="mini-time-cur">0:00</span>
+          <input type="range" class="mini-range" id="mini-seek" min="0" max="100" step="1" value="0" aria-label="Seek Position" />
+          <span class="mini-clock" id="mini-time-dur">0:00</span>
+        </div>
+        <div class="mini-vol-group hidden" id="mini-vol-group" data-muted="false">
+          <button type="button" class="mini-vol-trigger" id="mini-vol-trigger" title="Volume · Click to mute/unmute, scroll to adjust" aria-label="Volume 100%">
+            <svg class="mini-liquid-vol-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <defs>
+                <linearGradient id="mini-liquid-vol-grad" x1="0" y1="1" x2="0.4" y2="0">
+                  <stop offset="0%" stop-color="var(--rt-vol-grad-start, #c8c8ce)" />
+                  <stop offset="52%" stop-color="var(--rt-vol-grad-mid, #d8b66a)" />
+                  <stop offset="100%" stop-color="var(--rt-vol-grad-end, #f3dda4)" />
+                </linearGradient>
+                <clipPath id="mini-liquid-vol-clip">
+                  <rect id="mini-vol-clip-rect" x="0" y="4" width="24" height="16" />
+                </clipPath>
+              </defs>
+              <g class="mini-vol-base" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 5L6 9H3v6h3l5 4V5z" />
+                <path d="M14.8 9.2a4.2 4.2 0 0 1 0 5.6" />
+                <path d="M17.8 6.5a8.2 8.2 0 0 1 0 11" />
+              </g>
+              <g class="mini-vol-liquid-fill" clip-path="url(#mini-liquid-vol-clip)">
+                <path d="M11 5L6 9H3v6h3l5 4V5z" fill="url(#mini-liquid-vol-grad)" />
+                <path d="M14.8 9.2a4.2 4.2 0 0 1 0 5.6" fill="none" stroke="url(#mini-liquid-vol-grad)" stroke-width="1.85" stroke-linecap="round" />
+                <path d="M17.8 6.5a8.2 8.2 0 0 1 0 11" fill="none" stroke="url(#mini-liquid-vol-grad)" stroke-width="1.85" stroke-linecap="round" />
+              </g>
+              <path class="mini-vol-slash" d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+            </svg>
+            <span class="mini-vol-pct hidden" id="mini-vol-pct">100%</span>
+          </button>
+          <span class="mini-vol-range-wrap">
+            <input type="range" class="mini-range" id="mini-volume" min="0" max="100" step="1" value="100" aria-label="Volume" />
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="mini-resize-hint" aria-hidden="true"></div>
+  </div>
+  <script src="../runtime/retune-living-lyrics.js"></script>
+  <script src="mini-player.js"></script>
+</body>
+</html>

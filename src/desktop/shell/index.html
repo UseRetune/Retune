@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-shell-theme="champagne" data-presentation="workspace">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: http: data:;" />
+  <title>Retune — The Web, Retuned.</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="components.css" />
+  <link rel="stylesheet" href="shell.css" />
+  <link rel="stylesheet" href="resonance-studio.css" />
+</head>
+<body>
+  <div id="retune-shell">
+    <!-- Auto-hide top reveal hotzone (4px obsidian edge trigger) -->
+    <div id="autohide-hotzone" class="autohide-hotzone hidden" title="Hover or press Alt+R to reveal Retune controls"></div>
+
+    <!-- Top Precision Command Bar (3-Zone OLED Titlebar) -->
+    <header id="chrome-bar">
+      <div class="chrome-left-zone">
+        <button type="button" id="btn-launcher" class="chrome-brand" title="Retune Library (Ctrl+Shift+L)" data-retune-recovery="true">
+          <svg class="brand-mark" viewBox="0 0 64 64" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M 49.32 22.00 A 20 20 0 1 0 49.32 42.00" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+            <rect x="23" y="24.5" width="15" height="4.5" rx="2.2" fill="currentColor"/>
+            <rect x="27" y="35.3" width="15" height="4.5" rx="2.2" fill="var(--rt-accent-2, #C8C8CE)"/>
+            <path d="M 44.5 19.5 L 51.5 12.5" stroke="var(--rt-accent, #D8B66A)" stroke-width="5.5" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-name">Retune</span>
+        </button>
+
+        <div id="chrome-nav-group" class="chrome-nav-group">
+          <button type="button" id="btn-nav-back" class="icon-btn" title="Back" aria-label="Back">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M10 3.5L5.5 8 10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-nav-forward" class="icon-btn" title="Forward" aria-label="Forward">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-nav-reload" class="icon-btn" title="Reload" aria-label="Reload">
+            <svg viewBox="0 0 16 16" width="13.5" height="13.5" fill="none" aria-hidden="true">
+              <path d="M13 8a5 5 0 1 1-1.35-3.42M13 2.8v2.7h-2.7" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" id="btn-workspace-cycle" class="ws-context-btn" title="Workspaces (Switch, Create, Rename)" aria-expanded="false">
+          <span class="ws-dot" aria-hidden="true"></span>
+          <span class="ws-label">Main Workspace</span>
+          <svg class="ws-chevron" viewBox="0 0 12 12" width="10" height="10" fill="none" aria-hidden="true">
+            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <!-- Standalone mode active app badge + discoverable Return to Workspace (shown in standalone/auto-hide) -->
+        <div id="standalone-app-pill" class="standalone-app-pill hidden">
+          <span id="standalone-app-icon" class="standalone-app-icon"></span>
+          <span id="standalone-app-title" class="standalone-app-title">Retune App</span>
+        </div>
+        <button type="button" id="btn-return-to-workspace" class="return-ws-btn hidden" data-retune-recovery="true" title="Return to Workspace (Ctrl+Shift+M)" aria-label="Return to Workspace">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <path d="M6 3H3v3M3 3l4.2 4.2M10 13h3v-3M13 13l-4.2-4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Return to Workspace</span>
+        </button>
+      </div>
+
+      <div class="chrome-tabs-zone">
+        <div id="tab-strip" class="tab-strip" role="tablist"></div>
+        <button type="button" id="btn-new-tab" class="icon-btn tab-new-btn" title="Open Application (Ctrl+T)" aria-label="Open Application">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="chrome-drag-spacer" aria-hidden="true"></div>
+      </div>
+
+      <div class="chrome-right-zone">
+        <!-- Active Chromium Extension Browser Actions (scoped to active app) -->
+        <div id="crx-toolbar-actions" class="crx-toolbar-actions"></div>
+
+        <div id="chrome-actions" class="chrome-actions chrome-command-dock">
+          <button type="button" id="btn-miniplayer-toggle" class="dock-btn hidden" title="Retune Mini Player (Always-on-Top)" aria-label="Open Retune Mini Player">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+              <rect x="1.8" y="2.6" width="12.4" height="10.8" rx="2" stroke="currentColor" stroke-width="1.45"/>
+              <rect x="7.4" y="7.4" width="5.4" height="4.2" rx="1" fill="var(--rt-accent, #D8B66A)"/>
+            </svg>
+            <span class="dock-label">Mini</span>
+          </button>
+          <button type="button" id="btn-audio-pill" class="dock-btn dock-audio hidden" title="Retune Audio &amp; Spatial Studio">
+            <span class="audio-live-dot" aria-hidden="true"></span>
+            <span class="dock-label">Audio</span>
+          </button>
+          <button type="button" id="btn-mode-pill" class="dock-btn" title="Presentation Modes (Workspace, Standalone, Immersive, Auto-hide)" aria-expanded="false">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+              <rect x="2" y="3" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.45"/>
+              <path d="M2 6.2h12" stroke="currentColor" stroke-width="1.3"/>
+            </svg>
+            <span class="mode-label dock-label">Workspace</span>
+          </button>
+          <button type="button" id="btn-split-toggle" class="dock-btn" title="Toggle Split View">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+              <rect x="2" y="3" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.45"/>
+              <path d="M8 3v10" stroke="currentColor" stroke-width="1.45"/>
+            </svg>
+            <span class="dock-label">Split</span>
+          </button>
+          <button type="button" id="btn-studio-toggle" class="dock-btn" title="Retune Studio (Ctrl+Shift+E)">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+              <path d="M3 10.5l6.8-6.8 2.5 2.5L5.5 13H3v-2.5z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+            </svg>
+            <span class="dock-label">Studio</span>
+          </button>
+          <button type="button" id="btn-inspector-toggle" class="dock-btn dock-inspector" title="Open Retune Inspector">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+              <path d="M3 5h10M3 8h7M3 11h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span class="dock-label">Inspector</span>
+          </button>
+          <button type="button" id="btn-cmd-palette" class="dock-btn" title="Retune Command Palette (Ctrl+K)" aria-label="Open Command Palette">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>
+            <span class="dock-label">Cmd</span>
+          </button>
+          <button type="button" id="btn-safe-mode" class="dock-btn recovery-pill hidden" data-retune-recovery="true" title="Safe Mode (Ctrl+Shift+S)">Safe</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Temporary Revealable Recovery Bar in Immersive Mode (Alt+R) -->
+    <div id="immersive-recovery-bar" class="immersive-recovery-bar hidden" data-retune-recovery="true">
+      <div class="immersive-recovery-info">
+        <span class="badge-pill is-accent">Immersive</span>
+        <span id="immersive-recovery-app" class="small-meta muted">Retune Application</span>
+      </div>
+      <div class="immersive-recovery-actions">
+        <button type="button" id="btn-immersive-return-ws" class="return-ws-btn" data-retune-recovery="true">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <path d="M6 3H3v3M3 3l4.2 4.2M10 13h3v-3M13 13l-4.2-4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Return to Workspace</span>
+        </button>
+        <button type="button" id="btn-immersive-launcher" class="pill-btn">Launcher</button>
+        <button type="button" id="btn-immersive-hide" class="pill-btn" title="Hide Recovery Bar (Alt+R)">Hide (Alt+R)</button>
+      </div>
+    </div>
+
+    <!-- Workspace Management Drawer (non-destructive selector + create/rename/delete) -->
+    <section id="workspace-drawer" class="chrome-subdrawer hidden" aria-label="Workspace Switcher">
+      <div id="workspace-drawer-list" class="ws-drawer-list"></div>
+      <div class="ws-drawer-create">
+        <input type="text" id="ws-new-input" class="text-input ws-new-input" placeholder="New workspace name..." aria-label="New workspace name" />
+        <button type="button" id="btn-ws-create" class="btn-secondary">+ Workspace</button>
+        <button type="button" id="btn-ws-drawer-close" class="icon-btn" title="Close Workspace Drawer" aria-label="Close">&times;</button>
+      </div>
+    </section>
+
+    <!-- Presentation Mode Drawer -->
+    <section id="mode-drawer" class="chrome-subdrawer hidden" aria-label="Presentation Mode">
+      <div class="mode-drawer-options">
+        <button type="button" class="mode-option-btn" data-pres-mode="workspace">
+          <strong>Workspace</strong><span class="small-meta muted">Tabs, split view &amp; chrome</span>
+        </button>
+        <button type="button" class="mode-option-btn" data-pres-mode="standalone">
+          <strong>Standalone</strong><span class="small-meta muted">Single app, minimal bar</span>
+        </button>
+        <button type="button" class="mode-option-btn" data-pres-mode="immersive">
+          <strong>Immersive</strong><span class="small-meta muted">Full canvas · Alt+R to reveal</span>
+        </button>
+        <button type="button" class="mode-option-btn" data-pres-mode="auto-hide">
+          <strong>Auto-hide</strong><span class="small-meta muted">Reveal on top edge or Alt+R</span>
+        </button>
+      </div>
+      <button type="button" id="btn-mode-drawer-close" class="icon-btn" title="Close Mode Drawer" aria-label="Close">&times;</button>
+    </section>
+
+    <!-- Main Body: Optional Vertical Rail + Stage + Right Inspector Drawer -->
+    <div id="shell-body">
+      <aside id="vertical-rail" class="vertical-rail hidden"></aside>
+
+      <main id="stage-area">
+        <!-- Unmistakable Empty Workspace State (prevents mysterious disappearing tabs confusion) -->
+        <section id="empty-workspace-view" class="empty-workspace-view hidden">
+          <div class="empty-ws-card">
+            <div class="launcher-aperture empty-ws-mark" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+                <rect width="64" height="64" rx="14" fill="#05070B"/>
+                <rect x="1" y="1" width="62" height="62" rx="13" stroke="rgba(216,182,106,0.34)" stroke-width="1.5"/>
+                <path d="M 49.32 22.00 A 20 20 0 1 0 49.32 42.00" stroke="#F5F5F5" stroke-width="4.5" stroke-linecap="round"/>
+                <rect x="23" y="24.5" width="15" height="4.2" rx="2.1" fill="#F5F5F5"/>
+                <rect x="27" y="35.3" width="15" height="4.2" rx="2.1" fill="#C8C8CE"/>
+                <path d="M 44.5 19.5 L 51.5 12.5" stroke="#D8B66A" stroke-width="4.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="launcher-eyebrow" id="empty-ws-eyebrow">EMPTY WORKSPACE</div>
+            <h2 id="empty-ws-name">Workspace</h2>
+            <p class="muted" id="empty-ws-desc">This workspace currently has no open tabs. Open an application, restore a closed tab, or switch to another workspace.</p>
+            <div class="empty-ws-actions">
+              <button type="button" id="btn-empty-open-launcher" class="btn-primary">Open Application</button>
+              <button type="button" id="btn-empty-reopen-tab" class="btn-secondary hidden">Reopen Closed Tab</button>
+              <button type="button" id="btn-empty-switch-ws" class="btn-secondary">Switch Workspace</button>
+            </div>
+          </div>
+        </section>
+        <!-- Safe Mode Recovery Banner -->
+        <div id="safe-mode-banner" class="safe-banner hidden" data-retune-recovery="true">
+          <span><strong>Safe Mode Active</strong> — Layouts, themes, scripts, Retune plugins, and Chromium extensions are paused.</span>
+          <button type="button" id="btn-exit-safe-mode" class="btn-secondary">Exit Safe Mode</button>
+        </div>
+
+        <!-- Suspended Tab Placeholder -->
+        <div id="suspended-overlay" class="suspended-overlay hidden">
+          <div class="suspended-card">
+            <h2 id="suspended-title">Tab Paused</h2>
+            <p class="muted">Inactive background tab was paused to conserve memory without affecting playback tabs.</p>
+            <button type="button" id="btn-resume-tab" class="btn-primary">Resume Application</button>
+          </div>
+        </div>
+
+        <!-- Split View Divider -->
+        <div id="split-divider-bar" class="split-divider-bar hidden" title="Drag to resize split panes"></div>
+
+        <!-- Redesigned OLED Retune Launcher Overlay -->
+        <section id="retune-launcher" class="launcher-overlay">
+          <div class="launcher-ambient" aria-hidden="true"></div>
+          <div class="launcher-inner">
+            <header class="launcher-header">
+              <div class="launcher-brand-hero">
+                <div class="launcher-aperture" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="38" height="38" fill="none">
+                    <rect width="64" height="64" rx="14" fill="#05070B"/>
+                    <rect x="1" y="1" width="62" height="62" rx="13" stroke="rgba(216,182,106,0.32)" stroke-width="1.5"/>
+                    <path d="M 49.32 22.00 A 20 20 0 1 0 49.32 42.00" stroke="#F5F5F5" stroke-width="4.5" stroke-linecap="round"/>
+                    <rect x="23" y="24.5" width="15" height="4.2" rx="2.1" fill="#F5F5F5"/>
+                    <rect x="27" y="35.3" width="15" height="4.2" rx="2.1" fill="#C8C8CE"/>
+                    <path d="M 44.5 19.5 L 51.5 12.5" stroke="#D8B66A" stroke-width="4.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="launcher-eyebrow">THE WEB, RETUNED</div>
+                  <h1>Library</h1>
+                </div>
+              </div>
+
+              <div id="launcher-section-tabs" class="filter-pills" role="tablist" aria-label="Library Sections">
+                <button type="button" class="filter-pill is-active" data-lsection="apps">Apps</button>
+                <button type="button" class="filter-pill" data-lsection="playlists">Playlists</button>
+                <button type="button" class="filter-pill" data-lsection="identity">Identity &amp; Profiles</button>
+              </div>
+
+              <div class="launcher-header-actions">
+                <div class="launcher-search-wrap">
+                  <input type="search" id="launcher-search" class="text-input search-input" placeholder="Search apps or URLs…" aria-label="Search applications" />
+                </div>
+                <button type="button" id="btn-add-app" class="btn-primary">+ Add App</button>
+                <button type="button" id="btn-launcher-settings" class="btn-secondary">Settings</button>
+              </div>
+            </header>
+
+            <div id="startup-notice-banner" class="notice-banner hidden"></div>
+
+            <!-- Pinned / Favorite Quick-Launch Dock -->
+            <div id="launcher-pinned-section" class="launcher-pinned-section hidden">
+              <div class="section-caption">Pinned Dock</div>
+              <div id="launcher-pinned-dock" class="pinned-dock"></div>
+            </div>
+
+            <!-- Category Filter Row -->
+            <div class="launcher-filter-bar">
+              <div id="launcher-filters" class="filter-pills">
+                <button type="button" class="filter-pill is-active" data-filter="all">All</button>
+                <button type="button" class="filter-pill" data-filter="favorites">Favorites</button>
+                <button type="button" class="filter-pill" data-filter="recent">Recent</button>
+                <button type="button" class="filter-pill" data-filter="media">Media</button>
+                <button type="button" class="filter-pill" data-filter="social">Social</button>
+                <button type="button" class="filter-pill" data-filter="custom">Custom</button>
+              </div>
+              <div id="launcher-active-ws-badge" class="muted mono small-meta"></div>
+            </div>
+
+            <!-- Clean Icon-First Application Library -->
+            <div id="launcher-apps" class="apps-library"></div>
+
+            <!-- Retune Sovereign Playlists View -->
+            <div id="launcher-playlists-view" class="sov-view hidden"></div>
+
+            <!-- Retune Sovereign Identity, Publishing & Community Discovery View -->
+            <div id="launcher-identity-view" class="sov-view hidden"></div>
+
+            <!-- Clean Universal Startup & Shell Footer -->
+            <footer class="launcher-footer-bar">
+              <div class="startup-controls">
+                <span class="footer-label">On Startup</span>
+                <div id="mount-startup-mode-select"></div>
+                <div id="mount-startup-target-select"></div>
+                <span class="footer-label">Mode</span>
+                <div id="mount-startup-mode-pres"></div>
+              </div>
+              <div class="footer-right">
+                <div id="launcher-theme-dots" class="theme-dots" title="Shell Palette">
+                  <button type="button" class="theme-dot" data-theme="champagne" title="Champagne (Default)" style="--dot:#D8B66A"></button>
+                  <button type="button" class="theme-dot" data-theme="platinum" title="Platinum Silver" style="--dot:#D4DAE4"></button>
+                  <button type="button" class="theme-dot" data-theme="obsidian" title="Obsidian Neutral" style="--dot:#8E8E96"></button>
+                  <button type="button" class="theme-dot" data-theme="ivory" title="Ivory Light" style="--dot:#F5F4F0"></button>
+                  <button type="button" class="theme-dot" data-theme="crimson" title="Velvet Crimson" style="--dot:#E04F5F"></button>
+                  <button type="button" class="theme-dot" data-theme="amethyst" title="Royal Amethyst" style="--dot:#A78BFA"></button>
+                </div>
+                <span class="shortcut-hint mono">Ctrl+Shift+L · Alt+R Recovery</span>
+              </div>
+            </footer>
+          </div>
+        </section>
+
+        <!-- Add / Edit Web Application Modal (Bring Your Own Web) -->
+        <div id="add-app-modal" class="modal-backdrop hidden">
+          <div class="modal-panel">
+            <div class="modal-header">
+              <h2 id="add-app-title">Add Web Application</h2>
+              <button type="button" id="btn-close-add-app" class="icon-btn" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+              <label class="field-label">Starting URL (HTTPS or loopback HTTP)</label>
+              <div class="inline-row">
+                <input type="url" id="app-url-input" class="text-input" placeholder="https://example.com or http://localhost:8080" />
+                <button type="button" id="btn-discover-meta" class="btn-secondary">Fetch Info</button>
+              </div>
+              <div class="two-col">
+                <div>
+                  <label class="field-label">Application Name</label>
+                  <input type="text" id="app-name-input" class="text-input" placeholder="My Web App" />
+                </div>
+                <div>
+                  <label class="field-label">Icon URL (optional)</label>
+                  <input type="url" id="app-icon-input" class="text-input" placeholder="https://example.com/favicon.ico" />
+                </div>
+              </div>
+              <div class="two-col">
+                <div>
+                  <label class="field-label">Category</label>
+                  <div id="mount-app-category-select"></div>
+                </div>
+                <div>
+                  <label class="field-label">Session Isolation</label>
+                  <div id="mount-app-session-select"></div>
+                </div>
+              </div>
+              <div class="two-col">
+                <div>
+                  <label class="field-label">Navigation Policy</label>
+                  <div id="mount-app-nav-select"></div>
+                </div>
+                <div>
+                  <label class="field-label">Default Presentation</label>
+                  <div id="mount-app-pres-select"></div>
+                </div>
+              </div>
+              <div class="checkbox-row">
+                <label><input type="checkbox" id="app-perm-media" checked /> Media Playback</label>
+                <label><input type="checkbox" id="app-perm-notif" /> Notifications</label>
+                <label><input type="checkbox" id="app-perm-fs" checked /> Fullscreen</label>
+              </div>
+              <label class="field-label">Custom CSS (optional)</label>
+              <textarea id="app-custom-css" class="code-input" rows="3" placeholder="/* Optional app-specific CSS */"></textarea>
+              <div id="add-app-error" class="error-text hidden"></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" id="btn-cancel-add-app" class="btn-secondary">Cancel</button>
+              <button type="button" id="btn-save-add-app" class="btn-primary">Create &amp; Launch</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chromium Extension Site Access Manager Modal -->
+        <div id="crx-access-modal" class="modal-backdrop hidden">
+          <div class="modal-panel">
+            <div class="modal-header">
+              <h2 id="crx-access-title">Manage Site Access</h2>
+              <button type="button" id="btn-close-crx-access" class="icon-btn" aria-label="Close modal">&times;</button>
+            </div>
+            <div id="crx-access-body" class="modal-body"></div>
+            <div class="modal-footer">
+              <button type="button" id="btn-done-crx-access" class="btn-primary">Done</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skippable First-Run Onboarding (shown only on clean installs) -->
+        <div id="first-run-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="first-run-title">
+          <div class="modal-panel first-run-panel">
+            <div class="modal-header">
+              <div>
+                <div class="launcher-eyebrow">RETUNE v0.0.1 · PUBLIC PREVIEW</div>
+                <h2 id="first-run-title">The Web, Retuned.</h2>
+              </div>
+              <button type="button" id="btn-skip-first-run-x" class="icon-btn" aria-label="Skip Welcome">&times;</button>
+            </div>
+            <div class="modal-body">
+              <p class="muted">We don't replace your favorite media services — we make them yours. Local-first, open-source, zero telemetry. You can adjust everything later in Studio.</p>
+              <label class="field-label">Shell Surface</label>
+              <div class="first-run-choice-grid" id="fr-theme-choices">
+                <button type="button" class="first-run-choice-btn is-active" data-fr-theme="champagne">Champagne Noir</button>
+                <button type="button" class="first-run-choice-btn" data-fr-theme="obsidian">Pure Obsidian</button>
+                <button type="button" class="first-run-choice-btn" data-fr-theme="ivory">Ivory Light</button>
+              </div>
+              <label class="field-label">Title Bar Tabs</label>
+              <div class="first-run-choice-grid" id="fr-tabstyle-choices">
+                <button type="button" class="first-run-choice-btn is-active" data-fr-tabstyle="inverted">Inverted Chrome</button>
+                <button type="button" class="first-run-choice-btn" data-fr-tabstyle="classic">Classic Tabs</button>
+                <button type="button" class="first-run-choice-btn" data-fr-tabstyle="floating">Floating Pills</button>
+              </div>
+              <label class="field-label">Startup Experience</label>
+              <div class="first-run-choice-grid" id="fr-startup-choices">
+                <button type="button" class="first-run-choice-btn is-active" data-fr-startup="launcher">App Launcher</button>
+                <button type="button" class="first-run-choice-btn" data-fr-startup="app">YouTube Music Direct</button>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" id="btn-skip-first-run" class="btn-secondary">Skip</button>
+              <button type="button" id="btn-finish-first-run" class="btn-primary">Get Started</button>
+            </div>
+          </div>
+        </div>
+        <div id="command-palette-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cmd-palette-title">
+          <div class="modal-panel cmd-palette-card">
+            <div class="cmd-palette-head">
+              <span id="cmd-palette-title" class="sr-only">Retune Command Palette</span>
+              <input type="text" id="cmd-palette-input" class="cmd-palette-input" placeholder="Search commands, experiences, layouts, scenes, or tabs..." autocomplete="off" spellcheck="false" />
+              <span class="cmd-palette-kbd">ESC</span>
+            </div>
+            <div id="cmd-palette-list" class="cmd-palette-list" role="listbox" aria-label="Commands"></div>
+          </div>
+        </div>
+        <div id="lyrics-timeline-studio-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Lyrics and Vocal Timeline Studio"></div>
+      </main>
+
+      <!-- Docked Right Inspector Drawer (380px wide, zero overlap with WebContentsView) -->
+      <aside id="inspector-panel" class="inspector-panel hidden">
+        <div class="inspector-header">
+          <div class="inspector-title">
+            <span id="inspector-app-name">Retune Inspector</span>
+          </div>
+          <button type="button" id="btn-close-inspector" class="icon-btn" aria-label="Close Inspector">&times;</button>
+        </div>
+
+        <nav class="inspector-tabs" role="tablist">
+          <button type="button" class="insp-tab is-active" data-tab="studio">Studio</button>
+          <button type="button" class="insp-tab" data-tab="audio">Audio</button>
+          <button type="button" class="insp-tab" data-tab="resonance">Resonance</button>
+          <button type="button" class="insp-tab" data-tab="extensions">Extensions</button>
+          <button type="button" class="insp-tab" data-tab="presence">Presence</button>
+          <button type="button" class="insp-tab" data-tab="chrome">Chrome</button>
+          <button type="button" class="insp-tab" data-tab="system">System</button>
+        </nav>
+
+        <div id="inspector-content" class="inspector-content"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="titlebar-geometry.js"></script>
+  <script src="components.js"></script>
+  <script src="app-icons.js"></script>
+  <script src="resonance-studio.js"></script>
+  <script src="lyrics-timeline-studio.js"></script>
+  <script src="shell.js"></script>
+</body>
+</html>

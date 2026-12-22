@@ -1,0 +1,18 @@
+{
+  "id": "dreamcod-connect",
+  "name": "Dreamcod Connect",
+  "version": "2.0.0",
+  "official": true,
+  "optional": true,
+  "description": "Optional Project Resonance integration for native Dreamcod Desktop RPC, Remote Resonance Rich Presence, and persistent Living Profile Music Widget synchronization.",
+  "defaultBaseUrl": "https://dreamcod.now",
+  "localRpcPorts": [6464, 6463],
+  "callbackPorts": [43891, 43892, 43893, 43894, 43895],
+  "supportedScopes": [
+    "activity:write",
+    "activity:read",
+    "widget:music:write",
+    "widget:music:read",
+    "profile:identity:read"
+  ]
+}

@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Retune AETHER Scene Engine Stylesheet (src/runtime/retune-scene-engine.css)
+   - Strictly layered behind desktop UI chrome (z-index: 0 background stage)
+   - Never creates opaque masks above Playback Deck (510), Rail (520), Nav (560)
+   - Zero-cost disabled state when html:not([data-retune-env-active="true"])
+   ========================================================================== */
+
+#retune-aether-scene-root {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none !important;
+  overflow: hidden;
+  background: #000000;
+  contain: strict;
+}
+
+#retune-aether-scene-root .rt-scene-bg-layer {
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  pointer-events: none !important;
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), background-color 320ms ease;
+}
+
+#retune-aether-scene-root .rt-scene-media-el {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none !important;
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease;
+  will-change: opacity, transform;
+}
+
+#retune-aether-scene-root .rt-scene-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none !important;
+  display: block;
+}
+
+#retune-aether-scene-root .rt-scene-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none !important;
+  background: radial-gradient(circle at 50% 42%, transparent 25%, rgba(0, 0, 0, 0.56) 100%);
+}
+
+/* Safe Mode & Disabled strictly hide/dispose scene layer */
+html[data-retune-safe-mode="true"] #retune-aether-scene-root,
+html:not([data-retune-env-active="true"]) #retune-aether-scene-root {
+  display: none !important;
+}
+
+/* Region Translucency Coordination (Controlled Contrast Scrims — Never Obscure Controls) */
+html[data-retune-env-active="true"][data-retune-env-canvas="true"]:not([data-retune-safe-mode="true"]) #retune-canvas-surface-frame {
+  z-index: 1 !important;
+  background: rgba(6, 7, 11, var(--rt-scene-canvas-scrim, 0.40)) !important;
+  backdrop-filter: none !important;
+}
+html[data-retune-env-active="true"][data-retune-env-canvas="true"]:not([data-retune-safe-mode="true"]) #browse-page,
+html[data-retune-env-active="true"][data-retune-env-canvas="true"]:not([data-retune-safe-mode="true"]) ytmusic-browse-response,
+html[data-retune-env-active="true"][data-retune-env-canvas="true"]:not([data-retune-safe-mode="true"]) ytmusic-search-page {
+  position: relative !important;
+  z-index: 2 !important;
+  background: transparent !important;
+}
+html[data-retune-env-active="true"][data-retune-env-rail="true"]:not([data-retune-safe-mode="true"]) #retune-canvas-rail {
+  background: rgba(5, 5, 8, 0.78) !important;
+  backdrop-filter: blur(18px);
+}
+html[data-retune-env-active="true"][data-retune-env-deck="true"]:not([data-retune-safe-mode="true"]) #retune-sovereign-deck {
+  background: rgba(11, 11, 13, 0.84) !important;
+  backdrop-filter: blur(18px);
+}
+html[data-retune-env-active="true"][data-retune-env-panel="true"]:not([data-retune-safe-mode="true"]) #retune-sovereign-panel {
+  background: rgba(9, 10, 14, 0.86) !important;
+  backdrop-filter: blur(18px);
+}
+html[data-retune-env-active="true"]:not([data-retune-safe-mode="true"]) #retune-media-atmosphere {
+  display: none !important;
+}

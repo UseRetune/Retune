@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "retune/*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    # Note: Hardware GPU (NVIDIA CUDA / DirectML) integration tests are NOT run on GitHub-hosted runners.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: npm run build:native
+      - run: npm run test:rust
+      - run: npm run test:rust:neural
+      - run: npm test
+      - run: npm run build
+      - name: Verify Package Hygiene (No Secrets, Private Reports, Website, GPU DLLs, or External Weights)
+        shell: pwsh
+        run: |
+          $root = "dist-first-light/Retune-win32-x64"
+          if (-not (Test-Path "$root/Retune.exe")) { throw "Missing Retune.exe" }
+          $pm = Get-Content "dist-first-light/package-manifest.json" -Raw | ConvertFrom-Json
+          if ($pm.fsViolationCount -ne 0 -or $pm.asar.violationCount -ne 0) {
+            throw "package-manifest.json reported audit violations"
+          }
+          $bad = @()
+          Get-ChildItem -Recurse -File $root | ForEach-Object {
+            if ($_.Name -match '^(config\.json|PROPOSED_LICENSE_0BSD\.txt|DREAMCOD_CONNECT_REPORT\.md|RETUNE_.*\.md)$') { $bad += $_.FullName }
+            if ($_.Name -match '(cuda|cudnn|DirectML|onnxruntime.*\.dll)') { $bad += $_.FullName }
+            if ($_.Extension -eq '.onnx' -and $_.Length -gt 2097152) { $bad += $_.FullName }
+          }
+          if ($bad.Count -gt 0) { throw "Forbidden files in package:`n$($bad -join "`n")" }
+          Write-Host "Package hygiene audit passed."

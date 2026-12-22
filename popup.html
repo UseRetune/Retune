@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retune Control Deck</title>
+  <style>
+    :root {
+      --bg: #0E1013;
+      --surface: #16191E;
+      --surface-recessed: #0B0D10;
+      --border: rgba(243, 240, 234, 0.10);
+      --ink: #F3F0EA;
+      --ink-muted: #989BA3;
+      --accent: #E85D2A;
+      --signal: #2AB3A3;
+      --danger: #E5484D;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 348px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Segoe UI Variable', 'Inter', system-ui, sans-serif;
+      padding: 14px;
+      font-size: 12.5px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .status-pill.is-online {
+      border-color: rgba(42, 179, 163, 0.5);
+      color: var(--signal);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-recessed);
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-recessed);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.danger {
+      border-color: rgba(229, 72, 77, 0.5);
+      color: #ffb4b6;
+    }
+
+    .note {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" width="24" height="24" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#16191E"/>
+        <path d="M 49.32 22.00 A 20 20 0 1 0 49.32 42.00" stroke="#F3F0EA" stroke-width="5" stroke-linecap="round"/>
+        <rect x="23" y="24.5" width="15" height="4.5" rx="2.2" fill="#F3F0EA"/>
+        <rect x="27" y="35.3" width="15" height="4.5" rx="2.2" fill="#989BA3"/>
+        <path d="M 44.5 19.5 L 51.5 12.5" stroke="#E85D2A" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="brand-title">Retune</div>
+        <div class="brand-sub">The Web, Retuned · MV3 Host</div>
+      </div>
+    </div>
+    <div id="status-pill" class="status-pill">
+      <span class="status-dot"></span>
+      <span id="status-text">Standby</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-title">Active Tab Layout &amp; Theme</div>
+    <div class="row">
+      <label for="layout-select">Layout</label>
+      <select id="layout-select">
+        <option value="original">Original Experience</option>
+        <option value="library-centric">Library-Centric</option>
+        <option value="minimal-listening">Minimal Listening</option>
+        <option value="focused-feed">Focused Feed</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="theme-select">Theme</label>
+      <select id="theme-select">
+        <option value="cyberneon">CyberNeon (YTM)</option>
+        <option value="retune">Retune Studio</option>
+        <option value="native">Native Provider</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="glow-select">CyberNeon Glow</label>
+      <select id="glow-select">
+        <option value="subtle">Subtle</option>
+        <option value="cyber">Cyber</option>
+        <option value="overdrive">Overdrive</option>
+      </select>
+    </div>
+    <label class="row">
+      <span>Show PiP Button (YTM)</span>
+      <input type="checkbox" id="toggle-pip" checked />
+    </label>
+  </section>
+
+  <section class="card">
+    <div class="card-title">Controls &amp; Site Permissions</div>
+    <div class="btn-grid">
+      <button type="button" id="btn-studio" class="primary">Toggle Studio</button>
+      <button type="button" id="btn-pip">Toggle PiP</button>
+      <button type="button" id="btn-enable-site">Enable on This Site</button>
+      <button type="button" id="btn-safe-reset" class="danger">Safe Reset</button>
+    </div>
+    <p class="note">Browser Extension scopes permissions per authorized origin. Multi-session isolation, Discord RPC &amp; native tray require Retune Desktop.</p>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "schema": "retune.plugin.v1",
+  "packageType": "plugin",
+  "id": "compact-focus-mode",
+  "name": "Compact Focus Mode",
+  "version": "1.0.0",
+  "author": "Retune Reference Authors",
+  "license": "MIT",
+  "category": "accessibility",
+  "description": "Adds an optional distraction-free focus toggle (Alt+Shift+F) that dims secondary chrome across any authorized application.",
+  "targetApps": ["*"],
+  "origins": [],
+  "permissions": ["dom:style", "shortcuts"],
+  "trustLevel": "restricted-capability",
+  "entry": "index.js",
+  "defaultConfig": {
+    "dimOpacity": 0.45
+  }
+}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-shell-theme="oled-cyan" data-visual-quality="pizzazz">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:;" />
+  <title>Retune Immersive Recovery</title>
+  <link rel="stylesheet" href="shell/tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: var(--rt-font-sans, 'Inter', 'Segoe UI', system-ui, sans-serif);
+      user-select: none;
+    }
+    .pill-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 6px;
+    }
+    .edge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 6px 0 8px;
+      border-radius: 999px;
+      background: rgba(5, 8, 14, 0.92);
+      border: 1px solid color-mix(in srgb, var(--rt-accent, #00e5ff) 48%, rgba(255, 255, 255, 0.16));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 22px color-mix(in srgb, var(--rt-accent, #00e5ff) 24%, transparent);
+      backdrop-filter: blur(18px);
+      transform: translateY(-16px) scale(0.94);
+      opacity: 0;
+      transition: transform 220ms var(--rt-ease-spring, cubic-bezier(0.22,1,0.36,1)), opacity 180ms ease;
+    }
+    .edge-pill.is-visible {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .pill-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 26px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--rt-accent, #00e5ff) 16%, transparent);
+      color: var(--rt-accent, #00e5ff);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, transform 140ms var(--rt-ease-spring), box-shadow 150ms ease;
+    }
+    .pill-cta:hover,
+    .pill-cta:focus-visible {
+      outline: none;
+      background: color-mix(in srgb, var(--rt-accent, #00e5ff) 28%, transparent);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--rt-accent, #00e5ff) 30%, transparent);
+    }
+    .pill-cta:active {
+      transform: scale(0.96);
+    }
+    .pill-cta svg {
+      transition: transform 160ms var(--rt-ease-spring);
+    }
+    .pill-cta:hover svg {
+      transform: scale(1.14);
+    }
+    .pill-mini {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #b5c0d4;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .pill-mini:hover,
+    .pill-mini:focus-visible {
+      outline: none;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.11);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .edge-pill, .pill-cta, .pill-cta svg, .pill-mini { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pill-stage">
+    <div id="edge-pill" class="edge-pill" role="toolbar" aria-label="Immersive Recovery Controls">
+      <button type="button" id="btn-edge-return" class="pill-cta" title="Return to tabbed Workspace (Ctrl+Shift+M)" aria-label="Return to Workspace">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+          <path d="M6 3H3v3M3 3l4.2 4.2M10 13h3v-3M13 13l-4.2-4.2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Return to Workspace</span>
+      </button>
+      <button type="button" id="btn-edge-launcher" class="pill-mini" title="Open Retune Launcher (Ctrl+Shift+L)">Apps</button>
+    </div>
+  </div>
+  <script src="immersive-pill.js"></script>
+</body>
+</html>

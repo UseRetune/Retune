@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" fill="none">
+  <rect width="960" height="280" rx="18" fill="#000000"/>
+  <rect x="1" y="1" width="958" height="278" rx="17" stroke="rgba(0,229,255,0.18)" stroke-width="1.5"/>
+  <!-- Subtle OLED harmonic grid lines -->
+  <line x1="0" y1="70" x2="960" y2="70" stroke="rgba(238,243,250,0.04)" stroke-width="1"/>
+  <line x1="0" y1="210" x2="960" y2="210" stroke="rgba(238,243,250,0.04)" stroke-width="1"/>
+  <line x1="230" y1="0" x2="230" y2="280" stroke="rgba(238,243,250,0.04)" stroke-width="1"/>
+  <line x1="730" y1="0" x2="730" y2="280" stroke="rgba(238,243,250,0.04)" stroke-width="1"/>
+  <!-- Calibration crosshairs -->
+  <path d="M 224 70 L 236 70 M 230 64 L 230 76" stroke="#00E5FF" stroke-opacity="0.55" stroke-width="1.5"/>
+  <path d="M 724 210 L 736 210 M 730 204 L 730 216" stroke="#8B5CF6" stroke-opacity="0.55" stroke-width="1.5"/>
+
+  <!-- Standalone Tuning Aperture Mark -->
+  <g transform="translate(88, 76) scale(2)">
+    <rect width="64" height="64" rx="14" fill="#05070B"/>
+    <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" stroke="rgba(0,229,255,0.24)" stroke-width="1.2"/>
+    <path d="M 49.32 22.00 A 20 20 0 1 0 49.32 42.00" stroke="#EEF3FA" stroke-width="4.5" stroke-linecap="round"/>
+    <rect x="23" y="24.5" width="15" height="4.2" rx="2.1" fill="#EEF3FA"/>
+    <rect x="27" y="35.3" width="15" height="4.2" rx="2.1" fill="#8B5CF6"/>
+    <path d="M 44.5 19.5 L 51.5 12.5" stroke="#00E5FF" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Wordmark & Philosophy -->
+  <text x="260" y="132" font-family="'Instrument Sans', 'Segoe UI Variable', system-ui, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.6" fill="#EEF3FA">Retune</text>
+  <text x="262" y="168" font-family="'Instrument Sans', 'Segoe UI Variable', system-ui, sans-serif" font-size="20" font-weight="600" fill="#00E5FF">Don't replace it. Retune it.</text>
+  <text x="262" y="200" font-family="'Instrument Sans', 'Segoe UI Variable', system-ui, sans-serif" font-size="15" fill="#8D98A9">We don't replace your favorite media services. We make them yours.</text>
+
+  <!-- Technical pill -->
+  <rect x="262" y="220" width="332" height="26" rx="6" fill="#090D16" stroke="rgba(0,229,255,0.24)"/>
+  <circle cx="278" cy="233" r="4" fill="#00E5FF"/>
+  <text x="290" y="237" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#EEF3FA">LOCAL-FIRST  •  OPEN-SOURCE  •  THE WEB, RETUNED</text>
+</svg>

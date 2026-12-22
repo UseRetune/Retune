@@ -1,0 +1,23 @@
+{
+  "schema": "retune.theme.v1",
+  "id": "amber-hi-fi",
+  "name": "Amber Hi-Fi Rack",
+  "author": "Retune Reference Authors",
+  "license": "MIT",
+  "description": "Warm brushed slate surfaces with vintage VU amber accents.",
+  "tokens": {
+    "accent": "#f59e0b",
+    "accentSecondary": "#e85d2a",
+    "accentTertiary": "#b45309",
+    "bg": "#0f0e0c",
+    "surface": "#1a1814",
+    "text": "#f5f1e8",
+    "textMuted": "#a8a29e",
+    "border": "rgba(245, 158, 11, 0.20)",
+    "radius": 8,
+    "blur": 12,
+    "glassOpacity": 92,
+    "wallpaperOpacity": 35,
+    "density": "comfortable"
+  }
+}

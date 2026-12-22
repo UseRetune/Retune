@@ -1,0 +1,11 @@
+{
+  "discordClientId": "",
+  "discordClient": "auto",
+  "dreamcodBaseUrl": "https://dreamcod.now",
+  "lastfmEnabled": false,
+  "lastfmApiKey": "",
+  "lastfmApiSecret": "",
+  "lastfmSessionKey": "",
+  "lastfmUsername": "",
+  "lastfmPassword": ""
+}

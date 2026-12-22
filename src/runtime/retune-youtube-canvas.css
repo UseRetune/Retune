@@ -1,0 +1,560 @@
+/* ==========================================================================
+   RETUNE — OMNIVERSE: YouTube Video Canvas
+   Strictly scoped to regular YouTube (`data-retune-adapter="youtube"`).
+   Zero bleed onto YouTube Music, Original Experience, or Safe Mode.
+   ========================================================================== */
+
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) {
+  --yt-rt-bg: var(--rt-bg, #07080b);
+  --yt-rt-surface: var(--rt-surface, #0e1016);
+  --yt-rt-elevated: rgba(18, 20, 28, 0.88);
+  --yt-rt-border: rgba(255, 255, 255, 0.08);
+  --yt-rt-border-strong: rgba(255, 255, 255, 0.14);
+  --yt-rt-text: var(--rt-text, #f2f4f8);
+  --yt-rt-muted: rgba(235, 240, 248, 0.62);
+  --yt-rt-accent: var(--rt-accent, #d8b66a);
+  --yt-rt-accent-soft: rgba(216, 182, 106, 0.16);
+  --yt-spec-base-background: var(--yt-rt-bg) !important;
+  --yt-spec-general-background-a: var(--yt-rt-bg) !important;
+  --yt-spec-general-background-b: var(--yt-rt-surface) !important;
+  --yt-spec-raised-background: var(--yt-rt-surface) !important;
+  --yt-spec-menu-background: #101219 !important;
+  background-color: var(--yt-rt-bg) !important;
+}
+
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) body,
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-app,
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-page-manager {
+  background-color: var(--yt-rt-bg) !important;
+}
+
+/* --- Native Fullscreen Escape Hatch (100% pure YouTube fullscreen) --- */
+html:fullscreen #retune-yt-action-pill,
+html:fullscreen #retune-yt-studio-panel,
+ytd-app[fullscreen] #retune-yt-action-pill,
+ytd-app[fullscreen] #retune-yt-studio-panel,
+.ytp-fullscreen #retune-yt-action-pill,
+.ytp-fullscreen #retune-yt-studio-panel {
+  direction: ltr;
+  display: none !important;
+}
+html[data-retune-adapter="youtube"]:fullscreen #masthead-container,
+html[data-retune-adapter="youtube"] ytd-app[fullscreen] #masthead-container {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* --- Refined Floating Masthead (preserves native search, autocomplete, account) --- */
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) #masthead-container ytd-masthead {
+  background: rgba(7, 8, 11, 0.84) !important;
+  backdrop-filter: blur(18px) saturate(1.15);
+  border-bottom: 1px solid var(--yt-rt-border) !important;
+  transition: opacity 220ms ease, background 220ms ease;
+}
+
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-searchbox #container {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--yt-rt-border) !important;
+  border-radius: 999px 0 0 999px !important;
+  box-shadow: none !important;
+}
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-searchbox #container:focus-within {
+  border-color: var(--yt-rt-accent) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) #search-icon-legacy.ytd-searchbox {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid var(--yt-rt-border) !important;
+  border-left: 0 !important;
+  border-radius: 0 999px 999px 0 !important;
+}
+
+/* --- Sleek Guide Rail & Mini Guide --- */
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-mini-guide-renderer,
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) #guide-content.ytd-app,
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) #guide-inner-content {
+  background: #08090d !important;
+  border-right: 1px solid var(--yt-rt-border) !important;
+}
+
+/* --- Calm Chip Bar --- */
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-feed-filter-chip-bar-renderer #chips-wrapper {
+  background: rgba(7, 8, 11, 0.88) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--yt-rt-border) !important;
+}
+
+/* --- Crisp 16:9 Thumbnail & Card Craft (Home / Search / Subscriptions / Channels) --- */
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-rich-item-renderer ytd-thumbnail #thumbnail,
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-grid-video-renderer ytd-thumbnail #thumbnail,
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-video-renderer ytd-thumbnail #thumbnail,
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-compact-video-renderer ytd-thumbnail #thumbnail {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: border-color 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-rich-item-renderer:hover ytd-thumbnail #thumbnail {
+  border-color: rgba(216, 182, 106, 0.38);
+}
+
+/* --- Watch Player Framing --- */
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #movie_player {
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--yt-rt-border) !important;
+}
+
+/* --- Subtle Metadata & Comments Surface Separation --- */
+html[data-retune-adapter="youtube"]:not([data-retune-layout="original"]):not([data-retune-safe-mode="true"]) ytd-watch-metadata #description {
+  background: var(--yt-rt-surface) !important;
+  border: 1px solid var(--yt-rt-border) !important;
+  border-radius: 12px !important;
+}
+
+/* ==========================================================================
+   LAYOUT 1: SIGNATURE VIDEO (Daily-use refined YouTube Canvas)
+   ========================================================================== */
+html[data-retune-adapter="youtube"][data-retune-layout="signature-video"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #primary-inner {
+  padding-top: 8px;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="signature-video"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #secondary {
+  padding-top: 8px;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="signature-video"]:not([data-retune-safe-mode="true"]) ytd-rich-grid-renderer #contents {
+  row-gap: 30px !important;
+  column-gap: 18px !important;
+}
+
+/* ==========================================================================
+   LAYOUT 2: CINEMA (Full-bleed theater stage + auto-receding masthead)
+   Also aliased from legacy `theater-focus`.
+   ========================================================================== */
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) #masthead-container ytd-masthead,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) #masthead-container ytd-masthead {
+  opacity: 0.14;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) #masthead-container:hover ytd-masthead,
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) #masthead-container:focus-within ytd-masthead,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) #masthead-container:hover ytd-masthead,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) #masthead-container:focus-within ytd-masthead {
+  opacity: 1;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #columns,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #columns {
+  display: block !important;
+  max-width: 100% !important;
+  padding: 0 24px !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #primary,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #primary {
+  max-width: 1680px !important;
+  margin: 0 auto !important;
+  padding-right: 0 !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container-outer,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container-outer,
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container-outer,
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container-outer,
+html[data-retune-adapter="youtube"][data-retune-layout="studio"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container-outer {
+  max-width: min(100%, calc(76vh * 16 / 9)) !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container-inner,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container-inner,
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container-inner,
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container-inner,
+html[data-retune-adapter="youtube"][data-retune-layout="studio"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container-inner {
+  position: relative !important;
+  width: 100% !important;
+  padding-top: 56.25% !important;
+  height: 0 !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container,
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container,
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container,
+html[data-retune-adapter="youtube"][data-retune-layout="studio"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #player-container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) ytd-player#ytd-player,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) ytd-player#ytd-player,
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) ytd-player#ytd-player,
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) ytd-player#ytd-player,
+html[data-retune-adapter="youtube"][data-retune-layout="studio"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) ytd-player#ytd-player,
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #movie_player,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #movie_player,
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #movie_player,
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #movie_player,
+html[data-retune-adapter="youtube"][data-retune-layout="studio"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #movie_player {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: #000 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) .html5-video-container,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) .html5-video-container,
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) .html5-video-container,
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) .html5-video-container,
+html[data-retune-adapter="youtube"][data-retune-layout="studio"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) .html5-video-container {
+  width: 100% !important;
+  height: 100% !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) video.html5-main-video,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) video.html5-main-video,
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) video.html5-main-video,
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) video.html5-main-video,
+html[data-retune-adapter="youtube"][data-retune-layout="studio"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) video.html5-main-video {
+  width: 100% !important;
+  height: 100% !important;
+  left: 0 !important;
+  top: 0 !important;
+  object-fit: contain !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) .ytp-chrome-bottom,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) .ytp-chrome-bottom,
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) .ytp-chrome-bottom,
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) .ytp-chrome-bottom,
+html[data-retune-adapter="youtube"][data-retune-layout="studio"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) .ytp-chrome-bottom {
+  width: calc(100% - 24px) !important;
+  left: 12px !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #below,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #below {
+  opacity: 0.72;
+  transition: opacity 220ms ease;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #below:hover,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #below:hover {
+  opacity: 1;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #secondary,
+html[data-retune-adapter="youtube"][data-retune-layout="theater-focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #secondary {
+  max-width: 1400px !important;
+  margin: 20px auto 40px !important;
+  opacity: 0.65;
+  transition: opacity 200ms ease;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="cinema"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #secondary:hover {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   LAYOUT 3: FOCUS (Distraction-free centered single-column watch & browse)
+   Also aliased from legacy `minimal-watch`.
+   ========================================================================== */
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) #secondary,
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-rich-shelf-renderer[is-shorts],
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-reel-shelf-renderer,
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-guide-entry-renderer a[title="Shorts"],
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) #secondary,
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) #comments {
+  display: none !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #columns,
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #columns {
+  justify-content: center !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #primary,
+html[data-retune-adapter="youtube"][data-retune-layout="minimal-watch"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #primary {
+  max-width: 1180px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding-right: 0 !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="focus"]:not([data-retune-safe-mode="true"]) #comments {
+  max-width: 900px;
+  margin: 16px auto 0;
+  opacity: 0.78;
+}
+
+/* ==========================================================================
+   LAYOUT 4: STUDIO (Split video workspace + docked Retune Video Studio Panel)
+   ========================================================================== */
+html[data-retune-adapter="youtube"][data-retune-layout="studio"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #secondary {
+  display: none !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="studio"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #primary {
+  max-width: calc(100vw - 432px) !important;
+  width: calc(100vw - 432px) !important;
+  margin-left: 16px !important;
+  margin-right: 0 !important;
+  padding-right: 12px !important;
+}
+@media (max-width: 1080px) {
+  html[data-retune-adapter="youtube"][data-retune-layout="studio"]:not([data-retune-safe-mode="true"]) ytd-watch-flexy:not([fullscreen]) #primary {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   LAYOUT 5: GALLERY (Editorial discovery grid with sculpted hero lead card)
+   ========================================================================== */
+html[data-retune-adapter="youtube"][data-retune-layout="gallery"]:not([data-retune-safe-mode="true"]) ytd-rich-grid-renderer #contents {
+  row-gap: 36px !important;
+  column-gap: 24px !important;
+  padding: 18px 28px 40px !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="gallery"]:not([data-retune-safe-mode="true"]) ytd-rich-grid-row:first-of-type ytd-rich-item-renderer:first-child #video-title {
+  font-size: 1.85rem !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="gallery"]:not([data-retune-safe-mode="true"]) ytd-rich-item-renderer ytd-thumbnail #thumbnail {
+  border-radius: 16px !important;
+}
+html[data-retune-adapter="youtube"][data-retune-layout="gallery"]:not([data-retune-safe-mode="true"]) ytd-rich-item-renderer #video-title {
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 1180px) {
+  html[data-retune-adapter="youtube"][data-retune-layout="gallery"]:not([data-retune-safe-mode="true"]) ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer:first-child {
+    grid-column: span 2 !important;
+  }
+}
+
+/* ==========================================================================
+   RETUNE VIDEO ACTION PILL & DOCKED/DRAWER STUDIO PANEL
+   ========================================================================== */
+#retune-yt-action-pill {
+  direction: ltr;
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(12, 14, 20, 0.9);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  color: #f2f4f8;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  transition: opacity 180ms ease, transform 180ms ease, border-color 180ms ease, right 200ms ease;
+}
+body:has(#retune-yt-studio-panel:not(.is-hidden)) #retune-yt-action-pill {
+  direction: ltr;
+  right: 416px;
+}
+#retune-yt-action-pill:hover {
+  border-color: rgba(216, 182, 106, 0.48);
+}
+#retune-yt-action-pill button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(242, 244, 248, 0.88);
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+#retune-yt-action-pill button:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+#retune-yt-action-pill button.is-active {
+  background: rgba(216, 182, 106, 0.22);
+  color: #e8cb84;
+}
+
+#retune-yt-studio-panel {
+  direction: ltr;
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  bottom: 12px;
+  width: 392px;
+  max-width: calc(100vw - 24px);
+  z-index: 9997;
+  display: flex;
+  flex-direction: column;
+  background: rgba(10, 11, 16, 0.96);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  color: #f2f4f8;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+  transform: translateX(0);
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#retune-yt-studio-panel.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(18px);
+}
+.rt-yt-sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.rt-yt-sp-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rt-yt-chip {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(242, 244, 248, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rt-yt-chip.is-accent {
+  background: rgba(216, 182, 106, 0.18);
+  color: #e8cb84;
+}
+.rt-yt-chip.is-warn {
+  background: rgba(229, 72, 77, 0.2);
+  color: #ff9c9f;
+}
+.rt-yt-chip.is-ok {
+  background: rgba(42, 179, 163, 0.2);
+  color: #6fe3d4;
+}
+.rt-yt-sp-layouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 12px;
+  overflow-x: visible;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.rt-yt-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(242, 244, 248, 0.86);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.rt-yt-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+.rt-yt-btn.is-active {
+  background: rgba(216, 182, 106, 0.2);
+  border-color: rgba(216, 182, 106, 0.45);
+  color: #f0d797;
+}
+.rt-yt-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.rt-yt-sp-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.rt-yt-sp-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rt-yt-search {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f2f4f8;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  outline: none;
+}
+.rt-yt-search:focus {
+  border-color: rgba(216, 182, 106, 0.55);
+}
+.rt-yt-line {
+  display: flex;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.rt-yt-line:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.rt-yt-line.is-active {
+  background: rgba(216, 182, 106, 0.14);
+  border-color: rgba(216, 182, 106, 0.34);
+}
+.rt-yt-ts {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(216, 182, 106, 0.9);
+  min-width: 38px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+.rt-yt-line-text {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(242, 244, 248, 0.9);
+  flex: 1;
+}
+.rt-yt-card {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rt-yt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: rgba(242, 244, 248, 0.8);
+}
+.rt-yt-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#retune-yt-vis-canvas {
+  width: 100%;
+  height: 110px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}

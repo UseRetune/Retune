@@ -1,0 +1,23 @@
+{
+  "schema": "retune.theme.v1",
+  "id": "monochrome-editorial",
+  "name": "Monochrome Editorial",
+  "author": "Retune Reference Authors",
+  "license": "MIT",
+  "description": "Zero-chroma listening environment focused purely on typography and album artwork.",
+  "tokens": {
+    "accent": "#f3f0ea",
+    "accentSecondary": "#989ba3",
+    "accentTertiary": "#5c606a",
+    "bg": "#090a0c",
+    "surface": "#131519",
+    "text": "#f3f0ea",
+    "textMuted": "#8b909a",
+    "border": "rgba(255, 255, 255, 0.08)",
+    "radius": 6,
+    "blur": 8,
+    "glassOpacity": 94,
+    "wallpaperOpacity": 18,
+    "density": "compact"
+  }
+}

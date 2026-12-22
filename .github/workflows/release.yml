@@ -1,0 +1,51 @@
+name: Build Release Candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    # Produces an unsigned workflow artifact for review — does NOT auto-publish a public GitHub Release.
+    # Hardware GPU (CUDA / DirectML) tests must be run locally on compatible hardware.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: npm run build:native
+      - run: npm run test:all
+      - run: npm run build
+      - name: Verify Manifest, Stage Notices, Installer, ZIP & Checksums
+        shell: pwsh
+        run: |
+          $pm = Get-Content "dist-first-light/package-manifest.json" -Raw | ConvertFrom-Json
+          if ($pm.fsViolationCount -ne 0 -or $pm.asar.violationCount -ne 0) {
+            throw "package-manifest.json reported audit violations"
+          }
+          $appDir = "dist-first-light/Retune-win32-x64"
+          Copy-Item LICENSE, THIRD_PARTY_NOTICES.md, docs/INSTALL.md, docs/RELEASE_NOTES_v0.0.1.md $appDir -Force
+          npm run package:installer -- --source=$appDir --out=dist-first-light/Retune-Setup-v0.0.1-x64.exe
+          $zip = "dist-first-light/Retune-v0.0.1-windows-x64.zip"
+          Compress-Archive -Path "$appDir/*" -DestinationPath $zip -Force
+          $hSetup = (Get-FileHash "dist-first-light/Retune-Setup-v0.0.1-x64.exe" -Algorithm SHA256).Hash.ToLower()
+          $hExe = (Get-FileHash "$appDir/Retune.exe" -Algorithm SHA256).Hash.ToLower()
+          $hZip = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$hSetup  Retune-Setup-v0.0.1-x64.exe",
+            "$hZip  Retune-v0.0.1-windows-x64.zip",
+            "$hExe  Retune-win32-x64/Retune.exe"
+          ) | Set-Content dist-first-light/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retune-v0.0.1-windows-x64-unsigned
+          path: |
+            dist-first-light/Retune-Setup-v0.0.1-x64.exe
+            dist-first-light/Retune-v0.0.1-windows-x64.zip
+            dist-first-light/SHA256SUMS.txt

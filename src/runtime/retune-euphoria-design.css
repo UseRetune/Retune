@@ -1,0 +1,243 @@
+/* ==========================================================================
+   PROJECT RETUNE — EUPHORIA Art Direction, Materials & Interaction Choreography
+   File: src/runtime/retune-euphoria-design.css
+   - Pure Champagne Noir baseline with elevated typography & optical hierarchy
+   - Optional 6-role Material System (Solid OLED -> Reflective Accent)
+   - EUP-002 Reconstructed Track-Row Hover (zero layout jitter, crisp hairline)
+   - Differentiated Media-Card Choreography (Album, 16:9 Video, Artist Circle)
+   - Scoped Magnetic Icon & Reactive Surface hooks (zero full-doc listeners)
+   - Zero wildcard transition declarations
+   ========================================================================== */
+
+/* 1. Typography & Editorial Optical Hierarchy */
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-carousel-shelf-basic-header-renderer h2.title,
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-shelf-renderer h2.title {
+  font-size: clamp(21px, 1.58vw, 28px) !important;
+  font-weight: 760 !important;
+  letter-spacing: -0.028em !important;
+  line-height: 1.15 !important;
+  color: var(--rt-text-primary, #f6f7fb) !important;
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-carousel-shelf-basic-header-renderer .strapline {
+  font-size: 10.5px !important;
+  font-weight: 680 !important;
+  letter-spacing: 0.09em !important;
+  color: color-mix(in srgb, var(--rt-media-accent, #d8b66a) 58%, rgba(202, 210, 224, 0.72)) !important;
+}
+
+/* 2. Material System Roles (Optional, Contrast-Preserving, Zero Forced Blur) */
+html[data-retune-canvas-active="true"][data-retune-material="solid-oled"] {
+  --rt-canvas-content-bg: #000000;
+  --rt-hdr-bg: #000000;
+}
+html[data-retune-canvas-active="true"][data-retune-material="solid-oled"] #retune-canvas-rail,
+html[data-retune-canvas-active="true"][data-retune-material="solid-oled"] #retune-sovereign-deck,
+html[data-retune-canvas-active="true"][data-retune-material="solid-oled"] #retune-sovereign-panel {
+  background: #000000 !important;
+  box-shadow: none;
+}
+
+html[data-retune-canvas-active="true"][data-retune-material="matte"] #retune-canvas-rail,
+html[data-retune-canvas-active="true"][data-retune-material="matte"] #retune-sovereign-deck {
+  background: #08090c;
+  box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+html[data-retune-canvas-active="true"][data-retune-material="graphite"] {
+  --rt-canvas-content-bg: #0c0d12;
+  --rt-hdr-bg: rgba(15, 16, 22, 0.98);
+}
+html[data-retune-canvas-active="true"][data-retune-material="graphite"] #retune-canvas-rail,
+html[data-retune-canvas-active="true"][data-retune-material="graphite"] #retune-sovereign-deck,
+html[data-retune-canvas-active="true"][data-retune-material="graphite"] #retune-sovereign-panel {
+  background: #0f1016;
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+html[data-retune-canvas-active="true"][data-retune-material="frosted"] {
+  --rt-canvas-content-bg: rgba(9, 10, 14, 0.88);
+  --rt-hdr-bg: rgba(13, 14, 20, 0.82);
+}
+html[data-retune-canvas-active="true"][data-retune-material="frosted"] #retune-canvas-rail,
+html[data-retune-canvas-active="true"][data-retune-material="frosted"] #retune-sovereign-deck,
+html[data-retune-canvas-active="true"][data-retune-material="frosted"] #retune-sovereign-panel,
+html[data-retune-canvas-active="true"][data-retune-material="frosted"] ytmusic-nav-bar {
+  background: rgba(12, 13, 19, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  border-color: rgba(255, 255, 255, 0.125);
+}
+
+html[data-retune-canvas-active="true"][data-retune-material="translucent"] {
+  --rt-canvas-content-bg: rgba(7, 8, 12, 0.78);
+  --rt-hdr-bg: rgba(10, 11, 16, 0.72);
+}
+html[data-retune-canvas-active="true"][data-retune-material="translucent"] #retune-canvas-rail,
+html[data-retune-canvas-active="true"][data-retune-material="translucent"] #retune-sovereign-deck,
+html[data-retune-canvas-active="true"][data-retune-material="translucent"] #retune-sovereign-panel,
+html[data-retune-canvas-active="true"][data-retune-material="translucent"] ytmusic-nav-bar {
+  background: rgba(10, 11, 16, 0.66) !important;
+  backdrop-filter: blur(12px) saturate(125%) !important;
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+html[data-retune-canvas-active="true"][data-retune-material="reflective-accent"] {
+  --rt-canvas-content-bg: #07070a;
+  --rt-hdr-bg: rgba(11, 12, 17, 0.96);
+}
+html[data-retune-canvas-active="true"][data-retune-material="reflective-accent"] #retune-canvas-border-ring,
+html[data-retune-canvas-active="true"][data-retune-material="reflective-accent"] #retune-sovereign-deck,
+html[data-retune-canvas-active="true"][data-retune-material="reflective-accent"] #retune-canvas-rail {
+  border-color: color-mix(in srgb, var(--rt-pres-accent, #d8b66a) 30%, rgba(255, 255, 255, 0.1)) !important;
+  box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.8), inset 0 1px 0 color-mix(in srgb, var(--rt-pres-accent, #d8b66a) 26%, rgba(255, 255, 255, 0.08));
+}
+
+/* 3. EUP-002 Reconstructed Track-Row Hover Choreography (Zero Layout Jitter) */
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer {
+  position: relative !important;
+  overflow: hidden !important;
+  padding-inline: 10px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  transform: none !important;
+  transition:
+    background-color 95ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 95ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 22%;
+  bottom: 22%;
+  width: 2.5px;
+  border-radius: 99px;
+  background: var(--rt-media-accent, var(--rt-accent, #d8b66a));
+  opacity: 0;
+  transform: scaleY(0.25);
+  transform-origin: center;
+  pointer-events: none;
+  transition:
+    opacity 95ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer:hover {
+  background-color: color-mix(in srgb, var(--rt-media-accent, var(--rt-accent, #d8b66a)) 7%, rgba(255, 255, 255, 0.042)) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045) !important;
+  transform: none !important;
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer:hover::before,
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer:focus-within::before,
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer[play-button-state="playing"]::before,
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer[play-button-state="paused"]::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer:hover .title,
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer:hover .title a {
+  color: #ffffff !important;
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer {
+  border-radius: 7px !important;
+  overflow: hidden !important;
+  transition: outline-color 110ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  outline: 1px solid rgba(255, 255, 255, 0.06);
+  outline-offset: -1px;
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer:hover ytmusic-thumbnail-renderer {
+  outline-color: color-mix(in srgb, var(--rt-media-accent, var(--rt-accent, #d8b66a)) 48%, rgba(255, 255, 255, 0.16));
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) ytmusic-responsive-list-item-renderer:active {
+  background-color: color-mix(in srgb, var(--rt-media-accent, var(--rt-accent, #d8b66a)) 11%, rgba(255, 255, 255, 0.055)) !important;
+  transform: scale(0.996) !important;
+}
+
+/* 4. Differentiated Media-Card Choreography (Album, 16:9 Music Video, Artist Circle) */
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) #browse-page ytmusic-two-row-item-renderer ytmusic-thumbnail-renderer {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  outline: 1px solid rgba(255, 255, 255, 0.07) !important;
+  outline-offset: -1px !important;
+  transition: outline-color 140ms ease, box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) #browse-page ytmusic-two-row-item-renderer:hover ytmusic-thumbnail-renderer {
+  outline-color: color-mix(in srgb, var(--rt-media-accent, #d8b66a) 44%, rgba(255, 255, 255, 0.22)) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72), 0 0 0 1px color-mix(in srgb, var(--rt-media-accent, #d8b66a) 20%, transparent) !important;
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-visual-quality="minimal"]):not([data-retune-safe-mode="true"]) #browse-page ytmusic-two-row-item-renderer:hover ytmusic-thumbnail-renderer img {
+  transform: scale(1.042);
+}
+/* Music Video 16:9 subtle hover perimeter scrim (never opaque black!) */
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) #browse-page ytmusic-two-row-item-renderer[aspect-ratio*="RECTANGLE"] ytmusic-item-thumbnail-overlay-renderer #background,
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) #browse-page ytmusic-two-row-item-renderer[aspect-ratio*="16_9"] ytmusic-item-thumbnail-overlay-renderer #background {
+  background-color: transparent !important;
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0.22) 100%) !important;
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) #browse-page ytmusic-two-row-item-renderer .title {
+  transition: color 120ms ease !important;
+}
+html[data-retune-adapter="youtube-music"][data-retune-layout="retune-canvas"]:not([data-retune-safe-mode="true"]) #browse-page ytmusic-two-row-item-renderer:hover .title {
+  color: #ffffff !important;
+}
+
+/* 5. Scoped Magnetic Controls & Reactive Surface Spotlight (Strict Zero Document Tracking) */
+#rt-deck-play svg,
+#rt-vol-trigger .rt-vol-icon-wrap,
+#rt-deck-devices-btn svg,
+.rt-rail-edge-toggle svg {
+  transform: translate3d(var(--rt-mag-x, 0px), var(--rt-mag-y, 0px), 0);
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+html[data-retune-reactive-surfaces="true"]:not([data-retune-visual-quality="minimal"]):not([data-retune-safe-mode="true"]) #retune-sovereign-deck::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--rt-spot-on, 0);
+  background: radial-gradient(240px circle at var(--rt-spot-x, 50%) var(--rt-spot-y, 50%), color-mix(in srgb, var(--rt-pres-accent, #d8b66a) 13%, transparent), transparent 68%);
+  transition: opacity 180ms ease;
+  z-index: 0;
+}
+html[data-retune-reactive-surfaces="true"]:not([data-retune-visual-quality="minimal"]):not([data-retune-safe-mode="true"]) #retune-sovereign-deck > :not(.rt-deck-timeline) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 6. Living Typography Swap & Reduced Motion Safeguards */
+@keyframes rtMetaFadeIn {
+  from { opacity: 0.35; transform: translate3d(0, 3px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.rt-meta-swap {
+  animation: rtMetaFadeIn 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-meta-swap,
+  #rt-deck-play svg,
+  #rt-vol-trigger .rt-vol-icon-wrap,
+  #rt-deck-devices-btn svg,
+  .rt-rail-edge-toggle svg {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* 7. SYLLABLE Micro-Polish (Tactile Deck, Rail & Living Stage Surface Refinement) */
+html[data-retune-canvas-active="true"] #retune-canvas-rail [data-nav-id] {
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-retune-canvas-active="true"]:not([data-retune-visual-quality="minimal"]) #retune-canvas-rail [data-nav-id]:hover {
+  transform: translate3d(2px, 0, 0);
+}
+#retune-sovereign-deck button {
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#retune-sovereign-deck button:active {
+  transform: scale(0.95);
+}

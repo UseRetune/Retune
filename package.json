@@ -1,0 +1,49 @@
+{
+  "name": "retune",
+  "version": "0.0.1",
+  "description": "Retune — The Web, Retuned. Open-source, local-first, service-agnostic web application transformation and desktop integration platform.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:safe": "electron . --safe-mode",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:rust": "cargo test --manifest-path native/retune-core/Cargo.toml",
+    "test:rust:neural": "cargo test --manifest-path native/retune-neural/Cargo.toml",
+    "test:all": "npm run test:rust && npm run test:rust:neural && npm test",
+    "build:native": "node scripts/build-native.mjs",
+    "build": "node scripts/package-first-light.mjs",
+    "package:windows": "node scripts/package-first-light.mjs",
+    "package:installer": "node scripts/build-installer.mjs",
+    "package:first-light": "node scripts/package-first-light.mjs",
+    "snapshot:public": "node scripts/build-public-snapshot.mjs",
+    "brand:generate": "node scripts/generate-brand-assets.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/UseRetune/Retune.git"
+  },
+  "homepage": "https://github.com/UseRetune/Retune#readme",
+  "bugs": {
+    "url": "https://github.com/UseRetune/Retune/issues"
+  },
+  "keywords": [
+    "retune",
+    "youtube-music",
+    "web-customization",
+    "electron",
+    "chrome-extension",
+    "discord-rpc",
+    "lrclib",
+    "web-audio",
+    "local-first"
+  ],
+  "author": "Retune Contributors",
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^7.5.16"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.7.0"
+  }
+}
